@@ -10,6 +10,9 @@ import mx.edu.utez.veterinariaM.service.PasswordUtil;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 /** Usuarios y servicios de prueba la primera vez que arranca (base vacía). */
 @Component
 @RequiredArgsConstructor
@@ -25,10 +28,16 @@ public class DatosIniciales implements CommandLineRunner {
             usuario("Carlos", "Ruiz", "vet@mascotas.com", Rol.VETERINARIO, "Veterinario1");
         }
         if (servicios.count() == 0) {
-            servicio("Consulta general", 30);
-            servicio("Vacunación", 15);
-            servicio("Desparasitación", 15);
-            servicio("Cirugía", 120);
+            servicio("Consulta general", 30, "350.00");
+            servicio("Vacunación", 15, "250.00");
+            servicio("Desparasitación", 15, "180.00");
+            servicio("Cirugía", 120, "2500.00");
+        }
+        // Bases anteriores al catálogo de precios: los servicios sin precio reciben uno para poder editarlo después
+        for (Servicio s : servicios.findByPrecioIsNull()) {
+            s.setPrecio(new BigDecimal(precioSugerido(s.getNombre())));
+            s.setAplicaIva(true);
+            servicios.save(s);
         }
     }
 
@@ -43,10 +52,23 @@ public class DatosIniciales implements CommandLineRunner {
         usuarios.save(u);
     }
 
-    private void servicio(String nombre, int minutos) {
+    private static String precioSugerido(String nombre) {
+        return switch (nombre.toLowerCase()) {
+            case "consulta general" -> "350.00";
+            case "vacunación", "vacunacion" -> "250.00";
+            case "desparasitación", "desparasitacion" -> "180.00";
+            case "cirugía", "cirugia" -> "2500.00";
+            default -> "100.00";
+        };
+    }
+
+    private void servicio(String nombre, int minutos, String precio) {
         Servicio s = new Servicio();
         s.setNombre(nombre);
         s.setDuracionMin(minutos);
+        s.setPrecio(new BigDecimal(precio));
+        s.setAplicaIva(true);
+        s.setCreadoEn(LocalDateTime.now());
         servicios.save(s);
     }
 }

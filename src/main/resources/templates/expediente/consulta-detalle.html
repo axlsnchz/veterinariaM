@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Detalle de consulta')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta">
+        <a th:href="@{/expediente/{id}(id=${consulta.mascota.id})}" th:text="'Expediente de ' + ${consulta.mascota.nombre}">Expediente</a> / Consulta
+    </nav>
+    <div class="encabezado">
+        <div>
+            <h1 th:text="'Consulta del ' + ${#temporals.format(consulta.fecha, 'dd/MM/yyyy HH:mm')}">Consulta</h1>
+            <p class="apagado" th:text="${consulta.mascota.nombre} + ' (' + ${consulta.mascota.codigo} + ') · Atendió: ' + ${consulta.veterinario.nombre} + ' ' + ${consulta.veterinario.apellidos}">Datos</p>
+        </div>
+        <div class="grupo">
+            <a class="btn btn-primario" th:if="${puedeAgregarActos}" th:href="@{/recetas/nueva(consultaId=${consulta.id})}">Emitir receta</a>
+            <a class="btn" th:if="${puedeAgregarActos}" th:href="@{/vacunas/nueva(consultaId=${consulta.id})}">Vacuna / desparasitación</a>
+            <a class="btn" th:if="${consulta.mascota.activo and consulta.mascota.cliente.activo}" th:href="@{/citas/nueva(mascotaId=${consulta.mascota.id})}">Agendar seguimiento</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <p class="aviso aviso-error" role="alert" th:if="${consulta.temperaturaFueraDeRango}">
+        <strong>Alerta de temperatura:</strong> <span th:text="${consulta.temperatura} + ' °C'">40.5 °C</span> está fuera del rango de referencia (<span th:text="${rangoTemp}">37.5–39.5 °C</span>).
+    </p>
+
+    <section class="panel" aria-labelledby="t-clinica">
+        <h2 id="t-clinica">Datos clínicos</h2>
+        <dl class="datos">
+            <dt>Peso</dt><dd class="num" th:text="${consulta.peso} + ' kg'">10 kg</dd>
+            <dt>Temperatura</dt><dd class="num" th:text="${consulta.temperatura} + ' °C'">38.5 °C</dd>
+            <dt>Frecuencia cardiaca</dt><dd class="num" th:text="${consulta.frecuenciaCardiaca} + ' lpm'">90 lpm</dd>
+            <dt>Frecuencia respiratoria</dt><dd class="num" th:text="${consulta.frecuenciaRespiratoria} + ' rpm'">20 rpm</dd>
+            <dt>Servicio de la cita</dt><dd th:text="${consulta.cita.servicio.nombre}">Consulta</dd>
+            <dt>Motivo</dt><dd th:text="${consulta.motivo}">Motivo</dd>
+            <dt>Diagnóstico</dt><dd th:text="${consulta.diagnostico}">Diagnóstico</dd>
+            <dt>Tratamiento</dt><dd th:text="${consulta.tratamiento}">Tratamiento</dd>
+            <dt th:if="${!#strings.isEmpty(consulta.notasInternas)}">Notas internas</dt>
+            <dd th:if="${!#strings.isEmpty(consulta.notasInternas)}" th:text="${consulta.notasInternas}">Notas</dd>
+        </dl>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-recetas">
+        <h2 id="t-recetas">Recetas emitidas</h2>
+        <p class="apagado" th:if="${#lists.isEmpty(consulta.recetas)}">No se han emitido recetas en esta consulta.</p>
+        <div class="panel" th:each="r : ${consulta.recetas}">
+            <div class="encabezado">
+                <div>
+                    <strong th:text="${r.folio}">REC-00001</strong> ·
+                    <span class="apagado" th:text="${#temporals.format(r.creadoEn, 'dd/MM/yyyy HH:mm')} + ' · Cédula ' + ${r.cedulaProfesional}">Datos</span>
+                </div>
+                <a class="btn btn-chico btn-primario" th:href="@{/recetas/{id}/pdf(id=${r.id})}" target="_blank">Descargar PDF</a>
+            </div>
+            <ul>
+                <li th:each="ren : ${r.renglones}">
+                    <strong th:text="${ren.medicamento}">Med</strong>:
+                    <span th:text="${ren.dosis} + ', ' + ${ren.frecuencia} + ', por ' + ${ren.duracion}">posología</span>
+                    <span class="apagado" th:if="${!#strings.isEmpty(ren.indicaciones)}" th:text="' (' + ${ren.indicaciones} + ')'"></span>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-vacunas" th:unless="${#lists.isEmpty(consulta.vacunaciones)}">
+        <h2 id="t-vacunas">Vacunas y desparasitaciones aplicadas</h2>
+        <ul>
+            <li th:each="v : ${consulta.vacunaciones}">
+                <strong th:text="${v.nombreProducto}">Vacuna</strong>
+                <span class="apagado" th:text="'(lote ' + ${v.lote} + ', aplicada ' + ${#temporals.format(v.fechaAplicacion, 'dd/MM/yyyy')} + (${v.proximaDosis != null} ? ', próxima ' + ${#temporals.format(v.proximaDosis, 'dd/MM/yyyy')} : '') + ')'">Datos</span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-notas">
+        <h2 id="t-notas">Notas de corrección</h2>
+        <p class="apagado">Las consultas no se editan ni se borran. Cualquier aclaración queda registrada aquí con fecha y autor.</p>
+        <div class="panel" th:each="n : ${consulta.correcciones}">
+            <p><strong th:text="${n.autor.nombre + ' ' + n.autor.apellidos}">Vet</strong> ·
+                <span class="apagado num" th:text="${#temporals.format(n.fecha, 'dd/MM/yyyy HH:mm')}">fecha</span></p>
+            <p th:text="${n.texto}">Texto</p>
+        </div>
+        <form class="panel seccion" th:if="${esAutor}" th:action="@{/consultas/{id}/notas(id=${consulta.id})}" method="post">
+            <div class="campo">
+                <label for="texto">Agregar nota de corrección</label>
+                <textarea id="texto" name="texto" required maxlength="1000" rows="2" placeholder="Aclaración sobre la consulta..."></textarea>
+            </div>
+            <div class="acciones">
+                <button type="submit" class="btn btn-primario">Guardar nota</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

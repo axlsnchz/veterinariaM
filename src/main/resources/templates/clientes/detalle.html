@@ -47,22 +47,25 @@
                     <p class="apagado" th:text="${m.especie.texto + (m.raza != null and m.raza != '' ? ', ' + m.raza : '') + ', ' + m.sexo + (m.esterilizado ? ', esterilizado' : '')}">Perro</p>
                     <p th:unless="${m.activo}"><span class="estado estado-inactivo" th:text="'Baja: ' + ${#temporals.format(m.fechaBaja, 'dd/MM/yyyy')}">Baja</span></p>
                 </div>
-                <div class="grupo" th:if="${yo.es('RECEPCIONISTA')}">
-                    <a class="btn btn-chico btn-primario" th:if="${m.activo and cliente.activo}" th:href="@{/citas/nueva(mascotaId=${m.id})}">Agendar cita</a>
-                    <a class="btn btn-chico" th:href="@{/mascotas/{id}/editar(id=${m.id})}">Editar</a>
-                    <details class="menu" th:if="${m.activo}">
-                        <summary class="btn btn-chico btn-texto-peligro">Dar de baja</summary>
-                        <form class="menu-lista" method="post" th:action="@{/mascotas/{id}/estado(id=${m.id})}"
-                              th:data-confirmar="'¿Dar de baja a ' + ${m.nombre} + '? Ya no aparecerá en agendas ni cobros.'">
-                            <label th:for="'baja-' + ${m.id}">Fecha de baja</label>
-                            <input type="date" name="fechaBaja" th:id="'baja-' + ${m.id}" th:value="${hoy}" th:max="${hoy}">
-                            <p class="ayuda">Por ejemplo, la fecha de fallecimiento.</p>
-                            <button type="submit" class="btn btn-chico btn-peligro">Confirmar baja</button>
+                <div class="grupo">
+                    <a class="btn btn-chico" th:href="@{/expediente/{id}(id=${m.id})}">Expediente</a>
+                    <th:block th:if="${yo.es('RECEPCIONISTA')}">
+                        <a class="btn btn-chico btn-primario" th:if="${m.activo and cliente.activo}" th:href="@{/citas/nueva(mascotaId=${m.id})}">Agendar cita</a>
+                        <a class="btn btn-chico" th:href="@{/mascotas/{id}/editar(id=${m.id})}">Editar</a>
+                        <details class="menu" th:if="${m.activo}">
+                            <summary class="btn btn-chico btn-texto-peligro">Dar de baja</summary>
+                            <form class="menu-lista" method="post" th:action="@{/mascotas/{id}/estado(id=${m.id})}"
+                                  th:data-confirmar="'¿Dar de baja a ' + ${m.nombre} + '? Ya no aparecerá en agendas ni cobros.'">
+                                <label th:for="'baja-' + ${m.id}">Fecha de baja</label>
+                                <input type="date" name="fechaBaja" th:id="'baja-' + ${m.id}" th:value="${hoy}" th:max="${hoy}">
+                                <p class="ayuda">Por ejemplo, la fecha de fallecimiento.</p>
+                                <button type="submit" class="btn btn-chico btn-peligro">Confirmar baja</button>
+                            </form>
+                        </details>
+                        <form th:unless="${m.activo}" method="post" th:action="@{/mascotas/{id}/estado(id=${m.id})}" class="en-linea">
+                            <button type="submit" class="btn btn-chico">Reactivar</button>
                         </form>
-                    </details>
-                    <form th:unless="${m.activo}" method="post" th:action="@{/mascotas/{id}/estado(id=${m.id})}" class="en-linea">
-                        <button type="submit" class="btn btn-chico">Reactivar</button>
-                    </form>
+                    </th:block>
                 </div>
             </li>
         </ul>

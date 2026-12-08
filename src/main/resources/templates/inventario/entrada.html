@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registrar entrada')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/inventario}">Inventario</a> / Registrar entrada</nav>
+    <h1>Registrar entrada</h1>
+    <p class="apagado">Suma existencia a un producto activo y guarda el movimiento en su historial.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <p class="aviso aviso-info" th:if="${#lists.isEmpty(lista)}">No hay productos activos. Pide al administrador que registre uno.</p>
+
+    <form class="panel" th:action="@{/inventario/entrada}" method="post" th:unless="${#lists.isEmpty(lista)}">
+        <div class="campo">
+            <label for="productoId">Producto</label>
+            <select id="productoId" name="productoId" required th:aria-invalid="${campoError == 'producto'}">
+                <option value="">Elige un producto</option>
+                <option th:each="p : ${lista}" th:value="${p.id}" th:selected="${p.id == form.productoId}"
+                        th:text="${p.codigo + ' · ' + p.nombre + ' (' + p.categoria.texto + ', existencia ' + p.existencia + ')'}">Producto</option>
+            </select>
+            <p th:replace="~{fragments :: err('producto')}"></p>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="cantidad">Cantidad</label>
+                <input id="cantidad" name="cantidad" type="number" min="1" max="100000" step="1" required th:value="${form.cantidad}" th:aria-invalid="${campoError == 'cantidad'}">
+                <p th:replace="~{fragments :: err('cantidad')}"></p>
+            </div>
+            <div class="campo">
+                <label for="lote">Lote</label>
+                <input id="lote" name="lote" type="text" required maxlength="40" th:value="${form.lote}" th:aria-invalid="${campoError == 'lote'}">
+                <p th:replace="~{fragments :: err('lote')}"></p>
+            </div>
+        </div>
+        <div class="campo">
+            <label for="caducidad">Fecha de caducidad</label>
+            <input id="caducidad" name="caducidad" type="date" th:min="${hoy}" th:value="${form.caducidad}" th:aria-invalid="${campoError == 'caducidad'}" aria-describedby="ayuda-cad">
+            <p class="ayuda" id="ayuda-cad">Obligatoria para medicamentos y vacunas. No puede ser anterior a hoy.</p>
+            <p th:replace="~{fragments :: err('caducidad')}"></p>
+        </div>
+        <div class="acciones">
+            <a class="btn" th:href="@{/inventario}">Cancelar</a>
+            <button type="submit" class="btn btn-primario">Registrar entrada</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

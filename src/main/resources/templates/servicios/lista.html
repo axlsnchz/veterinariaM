@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Servicios')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <p class="migas">Configuración</p>
+    <nav th:replace="~{fragments :: configNav('servicios')}"></nav>
+    <div class="encabezado">
+        <div>
+            <h1>Catálogo de servicios</h1>
+            <p class="apagado">Servicios que se pueden agendar, con su duración y precio vigente.</p>
+        </div>
+        <a class="btn btn-primario" th:href="@{/servicios/nuevo}">Registrar servicio</a>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(servicios)}">
+        <p><strong>Aún no hay servicios.</strong></p>
+    </div>
+
+    <div class="tabla-scroll" th:unless="${#lists.isEmpty(servicios)}">
+        <table>
+            <thead>
+            <tr><th scope="col">Servicio</th><th scope="col">Duración</th><th scope="col">Precio</th><th scope="col">IVA</th><th scope="col">Estado</th><th scope="col"><span class="oculto">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${servicios}">
+                <td th:text="${s.nombre}">Servicio</td>
+                <td class="num" th:text="${s.duracionMin} + ' min'">30 min</td>
+                <td class="num" th:text="${s.precio != null} ? '$' + ${#numbers.formatDecimal(s.precio, 1, 'COMMA', 2, 'POINT')} : 'Sin precio'">$0.00</td>
+                <td th:text="${s.aplicaIva} ? 'Sí' : 'No'">Sí</td>
+                <td><span th:class="${s.activo} ? 'estado estado-activo' : 'estado estado-inactivo'" th:text="${s.activo} ? 'Activo' : 'Dado de baja'">Activo</span></td>
+                <td class="acciones-fila">
+                    <a class="btn btn-chico" th:href="@{/servicios/{id}/editar(id=${s.id})}">Editar</a>
+                    <form class="en-linea" method="post" th:action="@{/servicios/{id}/estado(id=${s.id})}"
+                          th:data-confirmar="${s.activo} ? '¿Dar de baja «' + ${s.nombre} + '»? Ya no aparecerá al agendar citas. Las citas existentes no cambian.' : '¿Reactivar «' + ${s.nombre} + '»?'">
+                        <button type="submit" th:class="${s.activo} ? 'btn btn-chico btn-texto-peligro' : 'btn btn-chico'" th:text="${s.activo} ? 'Dar de baja' : 'Reactivar'">Dar de baja</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

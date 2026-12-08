@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${form.id == null} ? 'Registrar servicio' : 'Editar servicio')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/servicios}">Servicios</a> / <span th:text="${form.id == null} ? 'Registrar' : 'Editar'">Registrar</span></nav>
+    <h1 th:text="${form.id == null} ? 'Registrar servicio' : 'Editar servicio'">Registrar servicio</h1>
+    <p class="apagado" th:if="${form.id != null}">Cambiar el precio no modifica los tickets ya emitidos.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="panel" th:action="@{/servicios/guardar}" method="post">
+        <input type="hidden" name="id" th:value="${form.id}">
+        <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" required minlength="3" maxlength="80" th:value="${form.nombre}" th:aria-invalid="${campoError == 'nombre'}">
+            <p th:replace="~{fragments :: err('nombre')}"></p>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="duracionMin">Duración (minutos)</label>
+                <input id="duracionMin" name="duracionMin" type="number" min="5" max="480" step="1" required th:value="${form.duracionMin}"
+                       th:aria-invalid="${campoError == 'duracionMin'}">
+                <p th:replace="~{fragments :: err('duracionMin')}"></p>
+            </div>
+            <div class="campo">
+                <label for="precio">Precio (MXN)</label>
+                <input id="precio" name="precio" type="text" inputmode="decimal" required placeholder="350.00" th:value="${form.precio}"
+                       th:aria-invalid="${campoError == 'precio'}" aria-describedby="ayuda-precio">
+                <p class="ayuda" id="ayuda-precio">Mayor a 0, hasta 2 decimales.</p>
+                <p th:replace="~{fragments :: err('precio')}"></p>
+            </div>
+        </div>
+        <div class="campo">
+            <label for="aplicaIva">¿Aplica IVA?</label>
+            <select id="aplicaIva" name="aplicaIva">
+                <option value="true" th:selected="${form.aplicaIva}">Sí</option>
+                <option value="false" th:selected="${!form.aplicaIva}">No</option>
+            </select>
+        </div>
+        <div class="acciones">
+            <a class="btn" th:href="@{/servicios}">Cancelar</a>
+            <button type="submit" class="btn btn-primario" th:text="${form.id == null} ? 'Registrar servicio' : 'Guardar cambios'">Guardar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

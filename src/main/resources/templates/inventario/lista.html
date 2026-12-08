@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Inventario')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <p class="migas">Inventario</p>
+    <div class="encabezado">
+        <div>
+            <h1>Inventario</h1>
+            <p class="apagado">Existencias, alertas de bajo stock y caducidades.</p>
+        </div>
+        <div class="grupo">
+            <a class="btn btn-primario" th:if="${yo.es('ADMIN') or yo.es('RECEPCIONISTA')}" th:href="@{/inventario/entrada}">Registrar entrada</a>
+            <a class="btn" th:if="${yo.es('ADMIN')}" th:href="@{/inventario/productos/nuevo}">Registrar producto</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+    <p class="aviso aviso-error" role="status" th:if="${totalBajoStock > 0}">
+        <strong th:text="${totalBajoStock == 1} ? '1 producto con bajo stock' : ${totalBajoStock} + ' productos con bajo stock'">3 productos con bajo stock</strong>
+        (existencia igual o menor al mínimo).
+        <a th:href="@{/inventario(soloBajo=true)}">Ver cuáles</a>
+    </p>
+
+    <form class="filtros" th:action="@{/inventario}" method="get" role="search">
+        <div class="campo">
+            <label for="q">Buscar</label>
+            <input id="q" type="search" name="q" th:value="${q}" placeholder="Nombre o código, ej. VAC-001">
+        </div>
+        <div class="campo">
+            <label for="categoria">Categoría</label>
+            <select id="categoria" name="categoria">
+                <option value="">Todas</option>
+                <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.texto}" th:selected="${c == categoria}">Categoría</option>
+            </select>
+        </div>
+        <div class="campo" th:if="${yo.es('ADMIN')}">
+            <label for="activo">Estado</label>
+            <select id="activo" name="activo">
+                <option value="">Todos</option>
+                <option value="true" th:selected="${activo == true}">Activos</option>
+                <option value="false" th:selected="${activo == false}">Dados de baja</option>
+            </select>
+        </div>
+        <div class="campo casilla">
+            <input id="soloBajo" type="checkbox" name="soloBajo" value="true" th:checked="${soloBajo}">
+            <label for="soloBajo">Solo bajo stock</label>
+        </div>
+        <button type="submit" class="btn">Buscar</button>
+        <a class="btn" th:href="@{/inventario}" th:if="${!#strings.isEmpty(q) or categoria != null or soloBajo or (yo.es('ADMIN') and activo != null)}">Limpiar filtros</a>
+    </form>
+
+    <p class="apagado" role="status" th:text="${pagina.totalElements == 1} ? '1 producto' : ${pagina.totalElements} + ' productos'">0 productos</p>
+
+    <div class="vacio" th:if="${pagina.empty}">
+        <p><strong>No hay productos con esos filtros.</strong></p>
+        <p class="apagado">Prueba con otro nombre o limpia los filtros.</p>
+    </div>
+
+    <div class="tabla-scroll" th:unless="${pagina.empty}">
+        <table>
+            <caption class="oculto">Productos del inventario. Fila roja: bajo stock. Fila amarilla: caduca en 30 días o menos.</caption>
+            <thead>
+            <tr><th scope="col">Código</th><th scope="col">Producto</th><th scope="col">Categoría</th><th scope="col">Existencia</th><th scope="col">Mínimo</th>
+                <th scope="col">Precio</th><th scope="col">Caducidad próxima</th><th scope="col">Receta</th><th scope="col">Alertas</th><th scope="col"><span class="oculto">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pagina.content}" th:classappend="${!p.activo} ? '' : (${p.bajoStock} ? 'fila-roja' : (${p.porCaducar} ? 'fila-amarilla' : ''))">
+                <td class="num" th:text="${p.codigo}">COD</td>
+                <td>
+                    <strong th:text="${p.nombre}">Producto</strong>
+                    <span class="estado estado-inactivo" th:unless="${p.activo}">Baja</span>
+                    <br><span class="apagado" th:text="${p.proveedor}">Proveedor</span>
+                </td>
+                <td th:text="${p.categoria.texto}">Categoría</td>
+                <td class="num"><strong th:text="${p.existencia}">0</strong></td>
+                <td class="num" th:text="${p.stockMinimo}">0</td>
+                <td class="num" th:text="'$' + ${#numbers.formatDecimal(p.precioVenta, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                <td class="num" th:text="${p.proximaCaducidad != null} ? ${#temporals.format(p.proximaCaducidad, 'dd/MM/yyyy')} : '—'">—</td>
+                <td th:text="${p.requiereReceta} ? 'Sí' : 'No'">No</td>
+                <td>
+                    <span class="alerta alerta-roja" th:if="${p.activo and p.bajoStock}" th:text="${p.existencia == 0} ? 'Sin existencia' : 'Bajo stock'">Bajo stock</span>
+                    <span class="alerta alerta-amarilla" th:if="${p.activo and p.porCaducar}"
+                          th:text="${p.diasParaCaducar < 0} ? 'Caducado' : (${p.diasParaCaducar == 0} ? 'Caduca hoy' : 'Caduca en ' + ${p.diasParaCaducar} + (${p.diasParaCaducar == 1} ? ' día' : ' días'))">Caduca en 10 días</span>
+                    <span class="apagado" th:unless="${p.activo and (p.bajoStock or p.porCaducar)}">—</span>
+                </td>
+                <td class="acciones-fila">
+                    <a class="btn btn-chico" th:if="${p.activo and (yo.es('ADMIN') or yo.es('RECEPCIONISTA'))}" th:href="@{/inventario/entrada(producto=${p.id})}">Entrada</a>
+                    <a class="btn btn-chico" th:href="@{/inventario/{id}/movimientos(id=${p.id})}">Historial</a>
+                    <a class="btn btn-chico" th:if="${yo.es('ADMIN')}" th:href="@{/inventario/productos/{id}/editar(id=${p.id})}">Editar</a>
+                    <form th:if="${yo.es('ADMIN')}" class="en-linea" method="post" th:action="@{/inventario/productos/{id}/estado(id=${p.id})}"
+                          th:data-confirmar="${p.activo} ? '¿Dar de baja «' + ${p.nombre} + '»? Tiene ' + ${p.existencia} + ' en existencia. Ya no recibirá entradas ni ventas; su historial se conserva.' : '¿Reactivar «' + ${p.nombre} + '»?'">
+                        <button type="submit" th:class="${p.activo} ? 'btn btn-chico btn-texto-peligro' : 'btn btn-chico'" th:text="${p.activo} ? 'Dar de baja' : 'Reactivar'">Dar de baja</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="paginacion" aria-label="Páginas" th:if="${pagina.totalPages > 1}">
+        <a class="btn btn-chico" th:if="${pagina.hasPrevious()}" th:href="@{/inventario(q=${q},categoria=${categoria},soloBajo=${soloBajo},activo=${activo},pagina=${pagina.number - 1})}">Anterior</a>
+        <span th:unless="${pagina.hasPrevious()}"></span>
+        <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 1</span>
+        <a class="btn btn-chico" th:if="${pagina.hasNext()}" th:href="@{/inventario(q=${q},categoria=${categoria},soloBajo=${soloBajo},activo=${activo},pagina=${pagina.number + 1})}">Siguiente</a>
+        <span th:unless="${pagina.hasNext()}"></span>
+    </nav>
+</main>
+</body>
+</html>

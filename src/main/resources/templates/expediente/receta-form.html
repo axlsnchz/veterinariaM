@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Emitir receta')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <nav class="migas" aria-label="Ruta">
+        <a th:href="@{/expediente/{id}(id=${consulta.mascota.id})}" th:text="'Expediente de ' + ${consulta.mascota.nombre}">Expediente</a> /
+        <a th:href="@{/consultas/{id}(id=${consulta.id})}">Consulta</a> / Emitir receta
+    </nav>
+    <h1>Emitir receta digital</h1>
+    <p class="apagado" th:text="'Paciente: ' + ${consulta.mascota.nombre} + ' (' + ${consulta.mascota.codigo} + '). Llena al menos un renglón; los vacíos se ignoran.'">Datos</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="panel" th:action="@{/recetas/guardar}" method="post">
+        <input type="hidden" name="consultaId" th:value="${form.consultaId}">
+        <fieldset class="renglon-receta" th:each="ren, st : ${form.renglones}">
+            <legend th:text="'Medicamento ' + ${st.count}">Medicamento 1</legend>
+            <div class="columnas">
+                <div class="campo">
+                    <label th:for="'prod-' + ${st.index}">Del inventario (opcional)</label>
+                    <select th:id="'prod-' + ${st.index}" th:name="'renglones[' + ${st.index} + '].productoId'">
+                        <option value="">— Texto libre —</option>
+                        <option th:each="p : ${medicamentos}" th:value="${p.id}" th:selected="${ren.productoId == p.id.toString()}"
+                                th:text="${p.nombre + ' (existencia: ' + p.existencia + ')'}">Med</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label th:for="'med-' + ${st.index}">O escribir medicamento</label>
+                    <input th:id="'med-' + ${st.index}" type="text" maxlength="150" placeholder="Si no está en inventario"
+                           th:name="'renglones[' + ${st.index} + '].medicamento'" th:value="${ren.medicamento}">
+                </div>
+            </div>
+            <div class="columnas">
+                <div class="campo">
+                    <label th:for="'dosis-' + ${st.index}">Dosis</label>
+                    <input th:id="'dosis-' + ${st.index}" type="text" maxlength="100" placeholder="Ej. 1 tableta"
+                           th:name="'renglones[' + ${st.index} + '].dosis'" th:value="${ren.dosis}">
+                </div>
+                <div class="campo">
+                    <label th:for="'frec-' + ${st.index}">Frecuencia</label>
+                    <input th:id="'frec-' + ${st.index}" type="text" maxlength="100" placeholder="Ej. Cada 12 horas"
+                           th:name="'renglones[' + ${st.index} + '].frecuencia'" th:value="${ren.frecuencia}">
+                </div>
+                <div class="campo">
+                    <label th:for="'dur-' + ${st.index}">Duración</label>
+                    <input th:id="'dur-' + ${st.index}" type="text" maxlength="100" placeholder="Ej. 7 días"
+                           th:name="'renglones[' + ${st.index} + '].duracion'" th:value="${ren.duracion}">
+                </div>
+            </div>
+            <div class="campo">
+                <label th:for="'ind-' + ${st.index}">Indicaciones (opcional)</label>
+                <input th:id="'ind-' + ${st.index}" type="text" maxlength="500" placeholder="Ej. Dar con alimento"
+                       th:name="'renglones[' + ${st.index} + '].indicaciones'" th:value="${ren.indicaciones}">
+            </div>
+        </fieldset>
+        <div class="acciones">
+            <a class="btn" th:href="@{/consultas/{id}(id=${consulta.id})}">Cancelar</a>
+            <button type="submit" class="btn btn-primario">Emitir receta</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -58,6 +58,8 @@ public class CitaController {
         if (id != null) {
             form.setCitaId(id);
             if (form.getMascotaId() == null) precargar(form, citas.obtener(id, null));
+        } else {
+            form.setCitaId(null); // una cita nueva nunca trae id (evita reprogramar por /citas/nueva?citaId=)
         }
         llenar(model, form, clientes.mascotasActivas(), "/citas", "/citas", citas, usuarios);
         return "citas/form";
@@ -66,6 +68,11 @@ public class CitaController {
     @PostMapping("/guardar")
     public String guardar(@ModelAttribute("form") CitaForm form, @SessionAttribute("yo") SesionUsuario yo,
                           Model model, RedirectAttributes ra) {
+        // El veterinario solo crea citas de seguimiento: no reprograma ni cancela (también lo bloquea AuthInterceptor)
+        if (yo.getRol() == Rol.VETERINARIO && form.getCitaId() != null) {
+            ra.addFlashAttribute("error", "El veterinario solo puede agendar citas nuevas. Para reprogramar, pide ayuda a Recepción.");
+            return "redirect:/citas";
+        }
         try {
             Cita c = citas.guardar(form, yo.getId(), null);
             ra.addFlashAttribute("ok", (form.getCitaId() == null ? "Cita agendada para " : "Cita reprogramada para ")

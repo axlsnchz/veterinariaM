@@ -22,8 +22,10 @@
                     <a th:href="@{/clientes}" th:aria-current="${#strings.startsWith(ruta,'/clientes') or #strings.startsWith(ruta,'/mascotas')} ? 'page'">Pacientes</a></li>
                 <li th:if="${yo.es('RECEPCIONISTA') or yo.es('VETERINARIO')}">
                     <a th:href="@{/citas}" th:aria-current="${#strings.startsWith(ruta,'/citas')} ? 'page'">Agenda y consultas</a></li>
+                <li th:if="${yo.es('ADMIN') or yo.es('RECEPCIONISTA') or yo.es('VETERINARIO')}">
+                    <a th:href="@{/inventario}" th:aria-current="${#strings.startsWith(ruta,'/inventario')} ? 'page'">Inventario<span class="insignia" th:if="${alertaBajoStock != null and alertaBajoStock > 0}" th:title="${alertaBajoStock} + ' con bajo stock'"><span th:text="${alertaBajoStock}">3</span><span class="oculto"> productos con bajo stock</span></span></a></li>
                 <li th:if="${yo.es('ADMIN')}">
-                    <a th:href="@{/usuarios}" th:aria-current="${#strings.startsWith(ruta,'/usuarios')} ? 'page'">Configuración</a></li>
+                    <a th:href="@{/usuarios}" th:aria-current="${#strings.startsWith(ruta,'/usuarios') or #strings.startsWith(ruta,'/servicios')} ? 'page'">Configuración</a></li>
                 <li th:if="${yo.es('CLIENTE')}">
                     <a th:href="@{/portal}" th:aria-current="${#strings.startsWith(ruta,'/portal')} ? 'page'">Mis citas</a></li>
             </ul>
@@ -36,6 +38,12 @@
         </div>
     </div>
 </header>
+
+<!-- Sub-navegación de Configuración -->
+<nav th:fragment="configNav(activa)" class="subnav" aria-label="Configuración">
+    <a th:href="@{/usuarios}" th:aria-current="${activa == 'usuarios'} ? 'page'">Usuarios</a>
+    <a th:href="@{/servicios}" th:aria-current="${activa == 'servicios'} ? 'page'">Servicios</a>
+</nav>
 
 <!-- Mensajes generales (los de un campo se muestran junto al campo) -->
 <div th:fragment="avisos">

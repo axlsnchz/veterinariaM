@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Historial de movimientos')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/inventario}">Inventario</a> / Historial</nav>
+    <div class="encabezado">
+        <div>
+            <h1 th:text="${producto.nombre}">Producto</h1>
+            <p class="apagado" th:text="${producto.codigo + ' · ' + producto.categoria.texto + ' · Existencia actual: ' + producto.existencia + ' (mínimo ' + producto.stockMinimo + ')'}">Datos</p>
+        </div>
+        <a class="btn btn-primario" th:if="${producto.activo and (yo.es('ADMIN') or yo.es('RECEPCIONISTA'))}" th:href="@{/inventario/entrada(producto=${producto.id})}">Registrar entrada</a>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <div class="vacio" th:if="${pagina.empty}">
+        <p><strong>Este producto aún no tiene movimientos.</strong></p>
+    </div>
+
+    <div class="tabla-scroll" th:unless="${pagina.empty}">
+        <table>
+            <thead>
+            <tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Cantidad</th><th scope="col">Lote</th><th scope="col">Caducidad</th><th scope="col">Motivo</th><th scope="col">Usuario</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${pagina.content}">
+                <td class="num" th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                <td><span th:class="${m.tipo.name() == 'ENTRADA'} ? 'estado estado-activo' : 'estado estado-en-espera'" th:text="${m.tipo.texto}">Entrada</span></td>
+                <td class="num" th:text="${(m.tipo.name() == 'ENTRADA' ? '+' : '−') + m.cantidad}">+1</td>
+                <td th:text="${m.lote != null} ? ${m.lote} : '—'">—</td>
+                <td class="num" th:text="${m.caducidad != null} ? ${#temporals.format(m.caducidad, 'dd/MM/yyyy')} : '—'">—</td>
+                <td th:text="${m.motivo != null} ? ${m.motivo} : '—'">—</td>
+                <td th:text="${m.usuario.nombre + ' ' + m.usuario.apellidos}">Usuario</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="paginacion" aria-label="Páginas" th:if="${pagina.totalPages > 1}">
+        <a class="btn btn-chico" th:if="${pagina.hasPrevious()}" th:href="@{/inventario/{id}/movimientos(id=${producto.id},pagina=${pagina.number - 1})}">Anterior</a>
+        <span th:unless="${pagina.hasPrevious()}"></span>
+        <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 1</span>
+        <a class="btn btn-chico" th:if="${pagina.hasNext()}" th:href="@{/inventario/{id}/movimientos(id=${producto.id},pagina=${pagina.number + 1})}">Siguiente</a>
+        <span th:unless="${pagina.hasNext()}"></span>
+    </nav>
+</main>
+</body>
+</html>

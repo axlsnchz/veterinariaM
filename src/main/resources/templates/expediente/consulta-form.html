@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registrar consulta')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta">
+        <a th:href="@{/citas}">Agenda</a> / Registrar consulta
+    </nav>
+    <h1>Registrar consulta clínica</h1>
+    <p class="apagado">Al guardar, la cita pasará a <strong>Atendida</strong> y el servicio se enviará a cobro pendiente. La consulta no se puede editar después (solo admite notas de corrección).</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <div class="panel">
+        <dl class="datos">
+            <dt>Paciente</dt><dd><strong th:text="${cita.mascota.nombre} + ' (' + ${cita.mascota.codigo} + ')'">Mascota</strong> · <span th:text="${cita.mascota.especie.texto}">Perro</span></dd>
+            <dt>Propietario</dt><dd th:text="${cita.mascota.cliente.nombreCompleto}">Dueño</dd>
+            <dt>Servicio</dt><dd th:text="${cita.servicio.nombre}">Consulta</dd>
+            <dt>Tipo</dt><dd th:text="${cita.urgencia} ? 'Urgencia' : 'Cita programada'">Cita</dd>
+        </dl>
+    </div>
+
+    <form class="panel seccion" th:action="@{/consultas/guardar}" method="post">
+        <input type="hidden" name="citaId" th:value="${form.citaId}">
+        <div class="columnas">
+            <div class="campo">
+                <label for="peso">Peso (kg)</label>
+                <input id="peso" name="peso" type="text" inputmode="decimal" required placeholder="12.50" th:value="${form.peso}"
+                       th:aria-invalid="${campoError == 'peso'}" aria-describedby="ayuda-peso">
+                <p class="ayuda" id="ayuda-peso">Entre 0.05 y 150 kg.</p>
+                <p th:replace="~{fragments :: err('peso')}"></p>
+            </div>
+            <div class="campo">
+                <label for="temperatura">Temperatura (°C)</label>
+                <input id="temperatura" name="temperatura" type="text" inputmode="decimal" required placeholder="38.5" th:value="${form.temperatura}"
+                       th:aria-invalid="${campoError == 'temperatura'}" aria-describedby="ayuda-temp">
+                <p class="ayuda" id="ayuda-temp" th:text="'Válido 30 a 45 °C. Referencia normal: ' + ${rangoTemp} + '.'">Referencia</p>
+                <p th:replace="~{fragments :: err('temperatura')}"></p>
+            </div>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="frecuenciaCardiaca">Frecuencia cardiaca (lpm)</label>
+                <input id="frecuenciaCardiaca" name="frecuenciaCardiaca" type="number" min="20" max="400" step="1" required th:value="${form.frecuenciaCardiaca}"
+                       th:aria-invalid="${campoError == 'frecuenciaCardiaca'}">
+                <p class="ayuda">Entero entre 20 y 400.</p>
+                <p th:replace="~{fragments :: err('frecuenciaCardiaca')}"></p>
+            </div>
+            <div class="campo">
+                <label for="frecuenciaRespiratoria">Frecuencia respiratoria (rpm)</label>
+                <input id="frecuenciaRespiratoria" name="frecuenciaRespiratoria" type="number" min="5" max="150" step="1" required th:value="${form.frecuenciaRespiratoria}"
+                       th:aria-invalid="${campoError == 'frecuenciaRespiratoria'}">
+                <p class="ayuda">Entero entre 5 y 150.</p>
+                <p th:replace="~{fragments :: err('frecuenciaRespiratoria')}"></p>
+            </div>
+        </div>
+        <div class="campo">
+            <label for="motivo">Motivo de consulta</label>
+            <textarea id="motivo" name="motivo" required maxlength="500" rows="2" th:text="${form.motivo}" th:aria-invalid="${campoError == 'motivo'}"></textarea>
+            <p th:replace="~{fragments :: err('motivo')}"></p>
+        </div>
+        <div class="campo">
+            <label for="diagnostico">Diagnóstico</label>
+            <textarea id="diagnostico" name="diagnostico" required maxlength="1000" rows="3" th:text="${form.diagnostico}" th:aria-invalid="${campoError == 'diagnostico'}"></textarea>
+            <p th:replace="~{fragments :: err('diagnostico')}"></p>
+        </div>
+        <div class="campo">
+            <label for="tratamiento">Tratamiento</label>
+            <textarea id="tratamiento" name="tratamiento" required maxlength="1000" rows="3" th:text="${form.tratamiento}" th:aria-invalid="${campoError == 'tratamiento'}"></textarea>
+            <p th:replace="~{fragments :: err('tratamiento')}"></p>
+        </div>
+        <div class="campo">
+            <label for="notasInternas">Notas internas (opcional)</label>
+            <textarea id="notasInternas" name="notasInternas" maxlength="1000" rows="2" th:text="${form.notasInternas}" th:aria-invalid="${campoError == 'notasInternas'}"></textarea>
+            <p th:replace="~{fragments :: err('notasInternas')}"></p>
+        </div>
+        <div class="acciones">
+            <a class="btn" th:href="@{/citas}">Cancelar</a>
+            <button type="submit" class="btn btn-primario">Guardar consulta</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

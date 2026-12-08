@@ -120,9 +120,20 @@ public class UsuarioService {
         u.setApellidos(datos.getApellidos().trim());
         u.setTelefono(datos.getTelefono());
         u.setRol(datos.getRol());
+        u.setCedulaProfesional(validarCedula(datos.getRol(), datos.getCedulaProfesional()));
         repo.save(u);
         if (nuevo) enviarEnlace(u, "Crea tu contraseña");
         return u;
+    }
+
+    /** La cédula solo aplica a veterinarios y es opcional aquí (se exige al emitir una receta); si se escribe, 7 u 8 dígitos. */
+    private String validarCedula(Rol rol, String cedula) {
+        if (rol != Rol.VETERINARIO || vacio(cedula)) return null;
+        String c = cedula.trim();
+        if (!c.matches("\\d{7,8}")) {
+            throw new ReglaException("cedulaProfesional", "La cédula profesional debe tener 7 u 8 dígitos, sin espacios.");
+        }
+        return c;
     }
 
     public Usuario cambiarEstado(Long id, Long miId) {

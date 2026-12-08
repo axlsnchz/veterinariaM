@@ -134,6 +134,8 @@ public class CitaService {
     /** vetId != null si lo hace un veterinario: solo sus citas y solo pasar a consulta o atendida. */
     @Transactional
     public Cita cambiarEstado(Long id, EstadoCita nuevo, Long vetId) {
+        // ATENDIDA solo se alcanza al registrar la consulta clínica (ver atenderPorConsulta)
+        if (nuevo == EstadoCita.ATENDIDA) throw new ReglaException("La cita pasa a atendida al registrar la consulta clínica.");
         Cita c = obtener(id, null);
         if (vetId != null) {
             if (!c.getVeterinario().getId().equals(vetId)) throw new ReglaException("Esa cita no está en tu agenda.");
@@ -144,6 +146,22 @@ public class CitaService {
         }
         c.setEstado(nuevo);
         if (nuevo == EstadoCita.EN_ESPERA) c.setLlegada(LocalDateTime.now());
+        return c;
+    }
+
+    /**
+     * Lo usa ConsultaService al guardar la consulta: EN_CONSULTA pasa a ATENDIDA y una urgencia que sigue
+     * en espera pasa antes por EN_CONSULTA. Respeta las transiciones de EstadoCita. Solo el veterinario de la cita.
+     */
+    @Transactional
+    public Cita atenderPorConsulta(Long id, Long vetId) {
+        Cita c = obtener(id, null);
+        if (!c.getVeterinario().getId().equals(vetId)) throw new ReglaException("Esa cita no está en tu agenda.");
+        if (c.isUrgencia() && c.getEstado() == EstadoCita.EN_ESPERA) c.setEstado(EstadoCita.EN_CONSULTA);
+        if (!c.getEstado().puedePasarA(EstadoCita.ATENDIDA)) {
+            throw new ReglaException("Esta cita está " + c.getEstado().getTexto().toLowerCase() + ": solo se registra consulta en citas en consulta o en urgencias.");
+        }
+        c.setEstado(EstadoCita.ATENDIDA);
         return c;
     }
 

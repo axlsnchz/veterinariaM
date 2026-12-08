@@ -32,6 +32,10 @@ public class Usuario {
 
     private boolean activo = true;
 
+    /** Cédula profesional (7 u 8 dígitos). Solo la capturan los veterinarios; se exige al emitir recetas. */
+    @Column(length = 8)
+    private String cedulaProfesional;
+
     private String passwordHash;
 
     // Bloqueo por intentos fallidos

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${form.id == null} ? 'Registrar producto' : 'Editar producto')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/inventario}">Inventario</a> / <span th:text="${form.id == null} ? 'Registrar producto' : 'Editar producto'">Registrar producto</span></nav>
+    <h1 th:text="${form.id == null} ? 'Registrar producto' : 'Editar producto'">Registrar producto</h1>
+    <p class="apagado" th:if="${form.id == null}">El producto inicia con existencia 0. Después registra su primera entrada.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="panel" th:action="@{/inventario/productos/guardar}" method="post">
+        <input type="hidden" name="id" th:value="${form.id}">
+        <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" required maxlength="100" th:value="${form.nombre}" th:aria-invalid="${campoError == 'nombre'}">
+            <p th:replace="~{fragments :: err('nombre')}"></p>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="categoria">Categoría</label>
+                <select id="categoria" name="categoria" required th:aria-invalid="${campoError == 'categoria'}">
+                    <option value="">Elige una categoría</option>
+                    <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.texto}" th:selected="${c.name() == form.categoria}">Categoría</option>
+                </select>
+                <p th:replace="~{fragments :: err('categoria')}"></p>
+            </div>
+            <div class="campo">
+                <label for="codigo">Código / SKU</label>
+                <input id="codigo" name="codigo" type="text" required maxlength="30" placeholder="MED-001" th:value="${form.codigo}"
+                       th:aria-invalid="${campoError == 'codigo'}" aria-describedby="ayuda-codigo">
+                <p class="ayuda" id="ayuda-codigo">De 3 a 30 caracteres, sin espacios. Debe ser único.</p>
+                <p th:replace="~{fragments :: err('codigo')}"></p>
+            </div>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="precioVenta">Precio de venta (MXN)</label>
+                <input id="precioVenta" name="precioVenta" type="text" inputmode="decimal" required placeholder="125.50" th:value="${form.precioVenta}"
+                       th:aria-invalid="${campoError == 'precioVenta'}" aria-describedby="ayuda-precio">
+                <p class="ayuda" id="ayuda-precio">Mayor a 0, hasta 2 decimales.</p>
+                <p th:replace="~{fragments :: err('precioVenta')}"></p>
+            </div>
+            <div class="campo">
+                <label for="stockMinimo">Stock mínimo</label>
+                <input id="stockMinimo" name="stockMinimo" type="number" min="0" max="100000" step="1" required th:value="${form.stockMinimo}"
+                       th:aria-invalid="${campoError == 'stockMinimo'}" aria-describedby="ayuda-minimo">
+                <p class="ayuda" id="ayuda-minimo">Se avisa cuando la existencia sea igual o menor.</p>
+                <p th:replace="~{fragments :: err('stockMinimo')}"></p>
+            </div>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="proveedor">Proveedor</label>
+                <input id="proveedor" name="proveedor" type="text" required maxlength="100" th:value="${form.proveedor}" th:aria-invalid="${campoError == 'proveedor'}">
+                <p th:replace="~{fragments :: err('proveedor')}"></p>
+            </div>
+            <div class="campo">
+                <label for="requiereReceta">¿Requiere receta?</label>
+                <select id="requiereReceta" name="requiereReceta">
+                    <option value="false" th:selected="${!form.requiereReceta}">No</option>
+                    <option value="true" th:selected="${form.requiereReceta}">Sí</option>
+                </select>
+            </div>
+        </div>
+        <div class="acciones">
+            <a class="btn" th:href="@{/inventario}">Cancelar</a>
+            <button type="submit" class="btn btn-primario" th:text="${form.id == null} ? 'Registrar producto' : 'Guardar cambios'">Guardar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

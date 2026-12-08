@@ -49,7 +49,10 @@
                         <p class="apagado" th:text="${c.servicio.nombre + (yo.es('VETERINARIO') ? '' : ' con ' + c.veterinario.nombre)}">Servicio</p>
                         <p class="apagado" th:text="'Llegó a las ' + ${#temporals.format(c.llegada, 'HH:mm')}">Llegó</p>
                     </div>
-                    <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_CONSULTA', 'Pasar a consulta', 'btn-primario')}"></form>
+                    <div class="grupo">
+                        <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_CONSULTA', 'Pasar a consulta', 'btn-primario')}"></form>
+                        <a class="btn btn-chico" th:if="${yo.es('VETERINARIO') and c.urgencia}" th:href="@{/consultas/nueva(citaId=${c.id})}">Registrar consulta</a>
+                    </div>
                 </li>
             </ol>
             <p><a th:href="@{/citas(fecha=${fecha},vista=${vista})}">Actualizar</a></p>
@@ -100,11 +103,13 @@
                                     </div>
                                 </details>
                             </th:block>
+                            <a class="btn btn-chico" th:href="@{/expediente/{id}(id=${c.mascota.id})}">Expediente</a>
                             <th:block th:if="${c.estado.name() == 'EN_ESPERA'}">
                                 <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_CONSULTA', 'Pasar a consulta', 'btn-primario')}"></form>
+                                <a class="btn btn-chico" th:if="${yo.es('VETERINARIO') and c.urgencia}" th:href="@{/consultas/nueva(citaId=${c.id})}">Registrar consulta</a>
                             </th:block>
-                            <th:block th:if="${c.estado.name() == 'EN_CONSULTA'}">
-                                <form th:replace="~{fragments :: estadoBtn(${c}, 'ATENDIDA', 'Marcar atendida', 'btn-primario')}"></form>
+                            <th:block th:if="${yo.es('VETERINARIO') and c.estado.name() == 'EN_CONSULTA'}">
+                                <a class="btn btn-chico btn-primario" th:href="@{/consultas/nueva(citaId=${c.id})}">Registrar consulta</a>
                             </th:block>
                         </td>
                     </tr>

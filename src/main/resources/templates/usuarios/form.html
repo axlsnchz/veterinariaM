@@ -51,6 +51,13 @@
                 <p th:replace="~{fragments :: err('rol')}"></p>
             </div>
         </div>
+        <div class="campo">
+            <label for="cedulaProfesional">Cédula profesional (solo veterinarios)</label>
+            <input id="cedulaProfesional" name="cedulaProfesional" type="text" inputmode="numeric" pattern="\d{7,8}" maxlength="8"
+                   th:value="${usuario.cedulaProfesional}" th:aria-invalid="${campoError == 'cedulaProfesional'}" aria-describedby="ayuda-cedula">
+            <p class="ayuda" id="ayuda-cedula">7 u 8 dígitos. Aparece en las recetas; sin ella el veterinario no puede emitirlas. Se ignora en otros roles.</p>
+            <p th:replace="~{fragments :: err('cedulaProfesional')}"></p>
+        </div>
         <div class="acciones">
             <a class="btn" th:href="@{/usuarios}">Cancelar</a>
             <button type="submit" class="btn btn-primario" th:text="${usuario.id == null} ? 'Registrar usuario' : 'Guardar cambios'">Guardar</button>

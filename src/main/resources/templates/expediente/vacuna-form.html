@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Vacuna o desparasitación')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta">
+        <a th:href="@{/expediente/{id}(id=${consulta.mascota.id})}" th:text="'Expediente de ' + ${consulta.mascota.nombre}">Expediente</a> /
+        <a th:href="@{/consultas/{id}(id=${consulta.id})}">Consulta</a> / Vacuna o desparasitación
+    </nav>
+    <h1>Registrar vacuna o desparasitación</h1>
+    <p class="apagado">Se agrega a la cartilla y al cobro pendiente de la cita. El inventario se descuenta al pagar en Caja.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <p class="aviso aviso-info" th:if="${#lists.isEmpty(productos)}">No hay vacunas ni medicamentos activos en el inventario.</p>
+
+    <form class="panel" th:action="@{/vacunas/guardar}" method="post" th:unless="${#lists.isEmpty(productos)}">
+        <input type="hidden" name="consultaId" th:value="${form.consultaId}">
+        <div class="campo">
+            <label for="productoId">Producto del inventario</label>
+            <select id="productoId" name="productoId" required th:aria-invalid="${campoError == 'producto'}">
+                <option value="">Elige un producto</option>
+                <option th:each="p : ${productos}" th:value="${p.id}" th:selected="${form.productoId == p.id.toString()}"
+                        th:text="${p.codigo + ' · ' + p.nombre + ' (' + p.categoria.texto + ', existencia: ' + p.existencia + ')'}">Producto</option>
+            </select>
+            <p th:replace="~{fragments :: err('producto')}"></p>
+        </div>
+        <div class="campo">
+            <label for="lote">Lote</label>
+            <input id="lote" name="lote" type="text" required maxlength="40" th:value="${form.lote}" th:aria-invalid="${campoError == 'lote'}">
+            <p th:replace="~{fragments :: err('lote')}"></p>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="fechaAplicacion">Fecha de aplicación</label>
+                <input id="fechaAplicacion" name="fechaAplicacion" type="date" required th:value="${form.fechaAplicacion}" th:aria-invalid="${campoError == 'fechaAplicacion'}">
+                <p th:replace="~{fragments :: err('fechaAplicacion')}"></p>
+            </div>
+            <div class="campo">
+                <label for="proximaDosis">Fecha de próxima dosis (opcional)</label>
+                <input id="proximaDosis" name="proximaDosis" type="date" th:value="${form.proximaDosis}" th:aria-invalid="${campoError == 'proximaDosis'}" aria-describedby="ayuda-prox">
+                <p class="ayuda" id="ayuda-prox">No puede ser anterior a la fecha de aplicación.</p>
+                <p th:replace="~{fragments :: err('proximaDosis')}"></p>
+            </div>
+        </div>
+        <div class="acciones">
+            <a class="btn" th:href="@{/consultas/{id}(id=${consulta.id})}">Cancelar</a>
+            <button type="submit" class="btn btn-primario">Registrar aplicación</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

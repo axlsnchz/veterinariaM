@@ -24,12 +24,12 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (yo == null) {
             boolean termino = req.getRequestedSessionId() != null && !req.isRequestedSessionIdValid();
             res.sendRedirect(req.getContextPath() + "/login" + (termino ? "?expirada" : ""));
-            return false;
+        return false;
         }
         String ruta = req.getRequestURI().substring(req.getContextPath().length());
         if (!permitido(yo.getRol(), ruta, req.getMethod())) {
             res.sendError(HttpServletResponse.SC_FORBIDDEN);
-            return false;
+        return false;
         }
         return true;
     }
@@ -46,7 +46,26 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (ruta.startsWith("/citas")) {
             if (rol == Rol.RECEPCIONISTA) return true;
             // El veterinario ve su agenda y pasa pacientes a consulta / atendida
-            return rol == Rol.VETERINARIO && (ruta.equals("/citas") || ruta.matches("/citas/\\d+/estado"));
+            return rol == Rol.VETERINARIO && (ruta.equals("/citas") || ruta.matches("/citas/\\d+/estado") || (metodo.equals("GET") && ruta.equals("/citas/nueva")) || (metodo.equals("POST") && ruta.equals("/citas/guardar")));
+        }
+        if (ruta.startsWith("/servicios")) return rol == Rol.ADMIN;
+        if (ruta.startsWith("/inventario")) {
+            // Alta, edición y baja de productos: solo ADMIN
+            if (ruta.startsWith("/inventario/productos")) return rol == Rol.ADMIN;
+            // Entradas de mercancía: ADMIN y RECEPCIONISTA
+            if (ruta.startsWith("/inventario/entrada")) return rol == Rol.ADMIN || rol == Rol.RECEPCIONISTA;
+            // Consulta y historial (solo GET): los tres roles del personal
+            boolean consulta = metodo.equals("GET") && (ruta.equals("/inventario") || ruta.matches("/inventario/\\d+/movimientos"));
+            return consulta && rol != Rol.CLIENTE;
+        }
+        if (ruta.startsWith("/expediente")) {
+            // RECEPCIONISTA solo consulta datos generales y cartilla (filtrado en ExpedienteService); VETERINARIO ve todo
+            return metodo.equals("GET") && ruta.matches("/expediente/\\d+")
+                    && (rol == Rol.VETERINARIO || rol == Rol.RECEPCIONISTA);
+        }
+        if (ruta.startsWith("/consultas") || ruta.startsWith("/recetas") || ruta.startsWith("/vacunas")) {
+            // Consultas, recetas (incluido PDF) y vacunas: solo VETERINARIO
+            return rol == Rol.VETERINARIO;
         }
         return false;
     }

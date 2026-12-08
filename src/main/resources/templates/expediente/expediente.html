@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Expediente de ' + ${exp.mascota.nombre})}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <nav class="migas" aria-label="Ruta">
+        <a th:href="@{/clientes}">Pacientes</a> /
+        <a th:href="@{/clientes/{id}(id=${exp.mascota.cliente.id})}" th:text="${exp.mascota.cliente.nombreCompleto}">Cliente</a> /
+        <span th:text="${exp.mascota.nombre}">Mascota</span>
+    </nav>
+
+    <div class="encabezado">
+        <div>
+            <h1 th:text="${exp.mascota.nombre} + ' (' + ${exp.mascota.codigo} + ')'">Mascota</h1>
+            <p class="apagado" th:text="${exp.mascota.especie.texto} + (${exp.mascota.raza != null and !#strings.isEmpty(exp.mascota.raza)} ? ' · ' + ${exp.mascota.raza} : '') + ' · Dueño: ' + ${exp.mascota.cliente.nombreCompleto}">Datos</p>
+        </div>
+        <div class="grupo">
+            <a class="btn btn-primario" th:if="${exp.mascota.activo and exp.mascota.cliente.activo}" th:href="@{/citas/nueva(mascotaId=${exp.mascota.id})}">Agendar seguimiento</a>
+            <a class="btn" th:href="@{/clientes/{id}(id=${exp.mascota.cliente.id})}">Volver al cliente</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <!-- Datos generales -->
+    <section class="panel" aria-labelledby="t-datos">
+        <h2 id="t-datos">Datos generales</h2>
+        <dl class="datos">
+            <dt>Especie</dt><dd th:text="${exp.mascota.especie.texto}">Perro</dd>
+            <dt>Raza</dt><dd th:text="${!#strings.isEmpty(exp.mascota.raza)} ? ${exp.mascota.raza} : '—'">—</dd>
+            <dt>Sexo</dt><dd th:text="${!#strings.isEmpty(exp.mascota.sexo)} ? ${exp.mascota.sexo} : '—'">—</dd>
+            <dt>Nacimiento</dt><dd class="num" th:text="${exp.mascota.fechaNacimiento != null} ? ${#temporals.format(exp.mascota.fechaNacimiento, 'dd/MM/yyyy')} : '—'">—</dd>
+            <dt>Esterilizado</dt><dd th:text="${exp.mascota.esterilizado} ? 'Sí' : 'No'">No</dd>
+            <dt>Señas</dt><dd th:text="${!#strings.isEmpty(exp.mascota.senas)} ? ${exp.mascota.senas} : '—'">—</dd>
+            <dt>Estado</dt><dd><span th:class="${exp.mascota.activo} ? 'estado estado-activo' : 'estado estado-inactivo'" th:text="${exp.mascota.activo} ? 'Activa' : 'Dada de baja'">Activa</span></dd>
+        </dl>
+    </section>
+
+    <!-- Cartilla de vacunación (visible para VETERINARIO y RECEPCIONISTA) -->
+    <section class="seccion" aria-labelledby="t-cartilla">
+        <h2 id="t-cartilla">Cartilla de vacunación y desparasitación</h2>
+        <div class="vacio" th:if="${#lists.isEmpty(exp.vacunaciones)}">
+            <p><strong>Aún no hay vacunas ni desparasitaciones registradas.</strong></p>
+        </div>
+        <div class="tabla-scroll" th:unless="${#lists.isEmpty(exp.vacunaciones)}">
+            <table>
+                <caption class="oculto">Cartilla de vacunación. Rojo: dosis vencida. Amarillo: próxima en 30 días o menos.</caption>
+                <thead>
+                <tr><th scope="col">Producto</th><th scope="col">Lote</th><th scope="col">Aplicación</th><th scope="col">Próxima dosis</th><th scope="col">Estado</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${exp.vacunaciones}" th:classappend="${v.vencida} ? 'fila-roja' : (${v.proxima} ? 'fila-amarilla' : '')">
+                    <td th:text="${v.nombreProducto}">Vacuna</td>
+                    <td class="num" th:text="${v.lote}">Lote</td>
+                    <td class="num" th:text="${#temporals.format(v.fechaAplicacion, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td class="num" th:text="${v.proximaDosis != null} ? ${#temporals.format(v.proximaDosis, 'dd/MM/yyyy')} : '—'">—</td>
+                    <td>
+                        <span class="alerta alerta-roja" th:if="${v.vencida}" th:text="'Vencida hace ' + ${-v.diasParaProxima} + (${-v.diasParaProxima == 1} ? ' día' : ' días')">Vencida</span>
+                        <span class="alerta alerta-amarilla" th:if="${v.proxima}"
+                              th:text="${v.diasParaProxima == 0} ? 'Toca hoy' : 'Próxima en ' + ${v.diasParaProxima} + (${v.diasParaProxima == 1} ? ' día' : ' días')">Próxima</span>
+                        <span class="estado estado-activo" th:if="${v.proximaDosis != null and !v.vencida and !v.proxima}">Al corriente</span>
+                        <span class="apagado" th:if="${v.proximaDosis == null}">Sin refuerzo</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Solo VETERINARIO (filtrado en ExpedienteService) -->
+    <th:block th:if="${exp.clinicoVisible}">
+        <!-- Gráfica de peso (SVG inline con Thymeleaf) -->
+        <section class="seccion" aria-labelledby="t-peso">
+            <h2 id="t-peso">Historial de peso</h2>
+            <p class="apagado" th:if="${exp.graficaPeso.vacia}">Aún no hay pesos registrados.</p>
+            <div class="panel grafica-caja" th:unless="${exp.graficaPeso.vacia}">
+                <svg class="grafica-svg" role="img" th:attr="viewBox='0 0 ' + ${exp.graficaPeso.ancho} + ' ' + ${exp.graficaPeso.alto}, aria-label=${exp.graficaPeso.descripcion}">
+                    <polyline class="grafica-eje" th:attr="points=${exp.graficaPeso.ejeYBase}" />
+                    <polyline class="grafica-eje" th:attr="points=${exp.graficaPeso.ejeX}" />
+                    <g th:each="m : ${exp.graficaPeso.marcasY}">
+                        <line class="grafica-guia" x1="56" x2="616" th:attr="y1=${m.y}, y2=${m.y}" />
+                        <text class="grafica-texto" x="48" th:attr="y=${m.y}" text-anchor="end" dominant-baseline="middle" th:text="${m.texto} + ' kg'">0 kg</text>
+                    </g>
+                    <polyline class="grafica-linea" th:if="${#lists.size(exp.graficaPeso.puntos) > 1}" th:attr="points=${exp.graficaPeso.polilinea}" />
+                    <g th:each="pt : ${exp.graficaPeso.puntos}">
+                        <circle class="grafica-punto" r="5" th:attr="cx=${pt.x}, cy=${pt.y}">
+                            <title th:text="${pt.fecha} + ': ' + ${pt.peso} + ' kg'"></title>
+                        </circle>
+                    </g>
+                    <text class="grafica-texto" x="56" y="246" text-anchor="start" th:text="${exp.graficaPeso.fechaInicio}">Inicio</text>
+                    <text class="grafica-texto" x="616" y="246" text-anchor="end" th:if="${#lists.size(exp.graficaPeso.puntos) > 1}" th:text="${exp.graficaPeso.fechaFin}">Fin</text>
+                </svg>
+                <p class="ayuda" th:text="${exp.graficaPeso.descripcion}">Resumen</p>
+            </div>
+        </section>
+
+        <!-- Historial de consultas -->
+        <section class="seccion" aria-labelledby="t-consultas">
+            <h2 id="t-consultas">Historial de consultas</h2>
+            <div class="vacio" th:if="${exp.consultas.empty}">
+                <p><strong>Esta mascota aún no tiene consultas registradas.</strong></p>
+            </div>
+            <div class="tabla-scroll" th:unless="${exp.consultas.empty}">
+                <table>
+                    <thead>
+                    <tr><th scope="col">Fecha</th><th scope="col">Signos vitales</th><th scope="col">Motivo y diagnóstico</th><th scope="col">Recetas</th><th scope="col"><span class="oculto">Acciones</span></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${exp.consultas.content}">
+                        <td class="num">
+                            <strong th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy')}">07/12/2026</strong><br>
+                            <span class="apagado" th:text="${#temporals.format(c.fecha, 'HH:mm')}">10:00</span><br>
+                            <span class="apagado" th:text="${c.veterinario.nombre}">Vet</span>
+                        </td>
+                        <td class="num">
+                            <span th:text="${c.peso} + ' kg'">10 kg</span> ·
+                            <span th:text="${c.temperatura} + ' °C'">38.5 °C</span>
+                            <span class="alerta alerta-amarilla" th:if="${c.temperaturaFueraDeRango}">Temp. fuera de rango</span><br>
+                            <span class="apagado" th:text="'FC ' + ${c.frecuenciaCardiaca} + ' · FR ' + ${c.frecuenciaRespiratoria}">FC/FR</span>
+                        </td>
+                        <td>
+                            <strong th:text="${c.motivo}">Motivo</strong><br>
+                            <span th:text="${c.diagnostico}">Diagnóstico</span>
+                        </td>
+                        <td>
+                            <span class="apagado" th:if="${#lists.isEmpty(c.recetas)}">—</span>
+                            <div th:each="r : ${c.recetas}">
+                                <a class="btn btn-chico" th:href="@{/recetas/{id}/pdf(id=${r.id})}" target="_blank" th:text="'PDF ' + ${r.folio}">PDF</a>
+                            </div>
+                        </td>
+                        <td class="acciones-fila">
+                            <a class="btn btn-chico" th:href="@{/consultas/{id}(id=${c.id})}">Ver detalle</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav class="paginacion" aria-label="Páginas de consultas" th:if="${exp.consultas.totalPages > 1}">
+                <a class="btn btn-chico" th:if="${exp.consultas.hasPrevious()}" th:href="@{/expediente/{id}(id=${exp.mascota.id},pagina=${exp.consultas.number - 1})}">Anterior</a>
+                <span th:unless="${exp.consultas.hasPrevious()}"></span>
+                <span th:text="'Página ' + ${exp.consultas.number + 1} + ' de ' + ${exp.consultas.totalPages}">Página 1 de 1</span>
+                <a class="btn btn-chico" th:if="${exp.consultas.hasNext()}" th:href="@{/expediente/{id}(id=${exp.mascota.id},pagina=${exp.consultas.number + 1})}">Siguiente</a>
+                <span th:unless="${exp.consultas.hasNext()}"></span>
+            </nav>
+        </section>
+    </th:block>
+</main>
+</body>
+</html>
