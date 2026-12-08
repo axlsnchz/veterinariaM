@@ -25,14 +25,14 @@
         <div class="columnas">
             <div class="campo">
                 <label for="peso">Peso (kg)</label>
-                <input id="peso" name="peso" type="text" inputmode="decimal" required placeholder="12.50" th:value="${form.peso}"
+                <input id="peso" name="peso" type="number" min="0.05" max="150" step="0.01" required placeholder="12.50" th:value="${form.peso}"
                        th:aria-invalid="${campoError == 'peso'}" aria-describedby="ayuda-peso">
                 <p class="ayuda" id="ayuda-peso">Entre 0.05 y 150 kg.</p>
                 <p th:replace="~{fragments :: err('peso')}"></p>
             </div>
             <div class="campo">
                 <label for="temperatura">Temperatura (°C)</label>
-                <input id="temperatura" name="temperatura" type="text" inputmode="decimal" required placeholder="38.5" th:value="${form.temperatura}"
+                <input id="temperatura" name="temperatura" type="number" min="30" max="45" step="0.1" required placeholder="38.5" th:value="${form.temperatura}"
                        th:aria-invalid="${campoError == 'temperatura'}" aria-describedby="ayuda-temp">
                 <p class="ayuda" id="ayuda-temp" th:text="'Válido 30 a 45 °C. Referencia normal: ' + ${rangoTemp} + '.'">Referencia</p>
                 <p th:replace="~{fragments :: err('temperatura')}"></p>

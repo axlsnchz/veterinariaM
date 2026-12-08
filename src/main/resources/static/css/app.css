@@ -183,3 +183,25 @@ tr.fila-amarilla td:first-child { box-shadow: inset 4px 0 0 var(--aviso); }
 .grafica-barra { fill: var(--primario); }
 .renglon-receta { border: 1px solid var(--linea); border-radius: var(--radio); padding: 1rem; margin: 0 0 1rem; }
 .renglon-receta legend { font-weight: 700; padding: 0 .5rem; color: var(--primario); }
+
+/* ---- Modal de confirmación, validación y agenda responsiva ---- */
+dialog.modal-confirmar { border: 1px solid var(--linea); border-radius: var(--radio); padding: 1.5rem; max-width: 440px; width: calc(100% - 2rem); box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+dialog.modal-confirmar::backdrop { background: rgba(27,43,42,.45); }
+dialog.modal-confirmar h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+dialog.modal-confirmar .modal-conf-msg { margin: 0 0 1rem; color: var(--tinta); }
+dialog.modal-confirmar .acciones { margin-top: 1.25rem; }
+.aviso-error, input, select, textarea { scroll-margin-top: 5.5rem; }
+.acciones-agenda { display: flex; flex-wrap: wrap; gap: .375rem; justify-content: flex-end; align-items: center; }
+.tabla-agenda td.acciones-fila { white-space: normal; }
+.paciente-compacto { line-height: 1.3; }
+@media (max-width: 1100px) {
+  .agenda { grid-template-columns: 1fr; }
+  .tabla-agenda, .tabla-agenda tbody, .tabla-agenda tr, .tabla-agenda td { display: block; width: 100%; }
+  .tabla-agenda thead { display: none; }
+  .tabla-agenda tr { border: 1px solid var(--linea); border-radius: var(--radio); margin-bottom: .75rem; padding: .75rem; background: var(--superficie); }
+  .tabla-agenda td { border: 0; padding: .25rem 0; display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; text-align: right; }
+  .tabla-agenda td::before { content: attr(data-etiqueta); font-weight: 700; color: var(--apagado); font-size: .875rem; text-align: left; flex-shrink: 0; }
+  .tabla-agenda td.acciones-fila { display: block; padding-top: .5rem; margin-top: .5rem; border-top: 1px solid var(--linea); }
+  .tabla-agenda td.acciones-fila::before { display: none; }
+  .acciones-agenda { justify-content: flex-start; }
+}

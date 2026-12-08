@@ -54,4 +54,15 @@ public class CorteCaja {
     public String getFolio() {
         return id == null ? "" : String.format("COR-%05d", id);
     }
+
+    public String getDiferenciaTexto() {
+        if (diferencia == null || diferencia.signum() == 0) return "Cuadra";
+        if (diferencia.signum() < 0) return "Faltante $" + diferencia.abs().toPlainString();
+        return "Sobrante $" + diferencia.toPlainString();
+    }
+
+    public String getDiferenciaClase() {
+        if (diferencia == null || diferencia.signum() == 0) return "estado estado-activo";
+        return diferencia.signum() < 0 ? "alerta alerta-roja" : "alerta alerta-amarilla";
+    }
 }

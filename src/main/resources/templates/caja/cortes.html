@@ -24,7 +24,7 @@
                 <td th:text="${c.creadoPor.nombre + ' ' + c.creadoPor.apellidos}">Usuario</td>
                 <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.efectivoEsperado, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
                 <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.efectivoContado, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
-                <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.diferencia, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                <td><span th:class="${c.diferenciaClase}" th:text="${c.diferenciaTexto}">Cuadra</span></td>
                 <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.totalVentas, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
                 <td class="acciones-fila">
                     <a class="btn btn-chico" th:href="@{/caja/cortes/{id}/pdf(id=${c.id})}" target="_blank">PDF</a>

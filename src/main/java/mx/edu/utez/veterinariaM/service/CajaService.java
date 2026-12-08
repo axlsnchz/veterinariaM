@@ -135,7 +135,8 @@ public class CajaService {
         }
 
         List<TicketRenglon> renglones = new ArrayList<>();
-        List<String> alertas = new ArrayList<>();
+        // Consolidado por productoId para mostrar una sola alerta por producto con su existencia final
+        Map<Long, String> alertasPorProducto = new LinkedHashMap<>();
         String motivoSalida = cita != null ? "Venta de consulta (cita #" + cita.getId() + ")" : "Venta de mostrador";
 
         // 1) Cargos pendientes de la cita
@@ -144,7 +145,8 @@ public class CajaService {
                 ProductoService.ResultadoSalida sal = productoService.descontar(
                         cp.getProducto().getId(), cp.getCantidad(), usuarioId, motivoSalida);
                 if (sal.alertaBajoStock()) {
-                    alertas.add(sal.producto().getNombre() + " (quedaron " + sal.existenciaRestante() + ")");
+                    alertasPorProducto.put(sal.producto().getId(),
+                            sal.producto().getNombre() + " (quedaron " + sal.existenciaRestante() + ")");
                 }
             }
             cp.setEstado(EstadoCargo.COBRADO);
@@ -184,7 +186,7 @@ public class CajaService {
             ProductoService.ResultadoSalida sal = productoService.descontar(prodId, cant, usuarioId, motivoSalida);
             Producto p = sal.producto();
             if (sal.alertaBajoStock()) {
-                alertas.add(p.getNombre() + " (quedaron " + sal.existenciaRestante() + ")");
+                alertasPorProducto.put(p.getId(), p.getNombre() + " (quedaron " + sal.existenciaRestante() + ")");
             }
             TicketRenglon r = new TicketRenglon();
             r.setProducto(p);
@@ -246,7 +248,7 @@ public class CajaService {
         t.setFolio(String.format("TKT-%05d", t.getId()));
         tickets.save(t);
 
-        return new ResultadoCobro(t, alertas);
+        return new ResultadoCobro(t, new ArrayList<>(alertasPorProducto.values()));
     }
 
     // ---------- Cancelación de ticket (solo ADMIN) ----------
@@ -433,7 +435,7 @@ public class CajaService {
             tabla.addCell(celda("Efectivo contado", normal));
             tabla.addCell(celda("$" + c.getEfectivoContado(), normal));
             tabla.addCell(celda("Diferencia (contado - esperado)", sub));
-            tabla.addCell(celda("$" + c.getDiferencia(), sub));
+            tabla.addCell(celda(c.getDiferenciaTexto(), sub));
             tabla.addCell(celda("Total transferencia", normal));
             tabla.addCell(celda("$" + c.getTotalTransferencia(), normal));
             tabla.addCell(celda("Total tarjeta", normal));

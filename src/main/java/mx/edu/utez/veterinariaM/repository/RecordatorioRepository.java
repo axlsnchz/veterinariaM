@@ -21,11 +21,11 @@ public interface RecordatorioRepository extends JpaRepository<Recordatorio, Long
 
     /**
      * 7.2 Seguimiento: envíos FALLIDOS o citas sin confirmar 4 horas después del envío,
-     * que aún no tienen un resultado definitivo de llamada (null o NO_CONTESTO).
+     * mientras aún no se haya registrado un resultado de llamada.
      */
     @Query("""
             select r from Recordatorio r
-            where (r.resultadoLlamada is null or r.resultadoLlamada = mx.edu.utez.veterinariaM.model.ResultadoLlamada.NO_CONTESTO)
+            where r.resultadoLlamada is null
               and (
                 r.estado = mx.edu.utez.veterinariaM.model.EstadoRecordatorio.FALLIDO
                 or (r.cita is not null and r.estado = mx.edu.utez.veterinariaM.model.EstadoRecordatorio.ENVIADO and r.fechaEnvio <= :limite)

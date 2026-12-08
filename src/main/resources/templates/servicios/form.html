@@ -25,7 +25,7 @@
             </div>
             <div class="campo">
                 <label for="precio">Precio (MXN)</label>
-                <input id="precio" name="precio" type="text" inputmode="decimal" required placeholder="350.00" th:value="${form.precio}"
+                <input id="precio" name="precio" type="number" min="0.01" max="99999999" step="0.01" required placeholder="350.00" th:value="${form.precio}"
                        th:aria-invalid="${campoError == 'precio'}" aria-describedby="ayuda-precio">
                 <p class="ayuda" id="ayuda-precio">Mayor a 0, hasta 2 decimales.</p>
                 <p th:replace="~{fragments :: err('precio')}"></p>

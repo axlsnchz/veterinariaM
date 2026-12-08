@@ -27,7 +27,9 @@
             </div>
             <div class="campo">
                 <label for="codigo">Código / SKU</label>
-                <input id="codigo" name="codigo" type="text" required maxlength="30" placeholder="MED-001" th:value="${form.codigo}"
+                <input id="codigo" name="codigo" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,29}"
+                       data-mensaje="De 3 a 30 caracteres: letras, números, punto, guion o guion bajo, sin espacios."
+                       placeholder="MED-001" th:value="${form.codigo}"
                        th:aria-invalid="${campoError == 'codigo'}" aria-describedby="ayuda-codigo">
                 <p class="ayuda" id="ayuda-codigo">De 3 a 30 caracteres, sin espacios. Debe ser único.</p>
                 <p th:replace="~{fragments :: err('codigo')}"></p>
@@ -36,7 +38,7 @@
         <div class="columnas">
             <div class="campo">
                 <label for="precioVenta">Precio de venta (MXN)</label>
-                <input id="precioVenta" name="precioVenta" type="text" inputmode="decimal" required placeholder="125.50" th:value="${form.precioVenta}"
+                <input id="precioVenta" name="precioVenta" type="number" min="0.01" max="99999999" step="0.01" required placeholder="125.50" th:value="${form.precioVenta}"
                        th:aria-invalid="${campoError == 'precioVenta'}" aria-describedby="ayuda-precio">
                 <p class="ayuda" id="ayuda-precio">Mayor a 0, hasta 2 decimales.</p>
                 <p th:replace="~{fragments :: err('precioVenta')}"></p>

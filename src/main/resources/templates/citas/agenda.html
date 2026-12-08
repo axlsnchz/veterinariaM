@@ -65,7 +65,7 @@
                 <a class="btn btn-primario" th:if="${yo.es('RECEPCIONISTA')}" th:href="@{/citas/nueva(fecha=${fecha})}">Agendar una cita</a>
             </div>
             <div class="tabla-scroll" th:unless="${#lists.isEmpty(citas)}">
-                <table>
+                <table class="tabla-agenda">
                     <thead>
                     <tr>
                         <th scope="col" th:if="${vista == 'semana'}">Día</th>
@@ -76,41 +76,43 @@
                     </thead>
                     <tbody>
                     <tr th:each="c : ${citas}" th:classappend="${!c.estado.ocupaHorario()} ? 'tenue'">
-                        <td class="num" th:if="${vista == 'semana'}" th:text="${#temporals.format(c.inicio, 'EEE dd/MM')}">lun 07/12</td>
-                        <td class="num" th:text="${#temporals.format(c.inicio, 'HH:mm')} + '–' + ${#temporals.format(c.fin, 'HH:mm')}">09:00–09:30</td>
-                        <td>
+                        <td class="num" data-etiqueta="Día" th:if="${vista == 'semana'}" th:text="${#temporals.format(c.inicio, 'EEE dd/MM')}">lun 07/12</td>
+                        <td class="num" data-etiqueta="Hora" th:text="${#temporals.format(c.inicio, 'HH:mm')} + '–' + ${#temporals.format(c.fin, 'HH:mm')}">09:00–09:30</td>
+                        <td class="paciente-compacto" data-etiqueta="Paciente">
                             <strong th:text="${c.mascota.nombre}">Mascota</strong>
                             <span class="etiqueta etiqueta-urgencia" th:if="${c.urgencia}">Urgencia</span><br>
-                            <span class="apagado" th:text="${c.mascota.cliente.nombreCompleto} + ', ' + ${c.mascota.cliente.telefono}">Dueño</span>
-                            <br th:if="${c.retrasada}"><span class="etiqueta etiqueta-aviso" th:if="${c.retrasada}">Retraso de más de 30 min, cliente avisado</span>
+                            <span class="apagado" th:text="${c.mascota.cliente.nombre} + ' · ' + ${c.mascota.cliente.telefono}">Dueño</span>
+                            <br th:if="${c.retrasada}"><span class="etiqueta etiqueta-aviso" th:if="${c.retrasada}">Retraso > 30 min</span>
                         </td>
-                        <td th:text="${c.servicio.nombre}">Servicio</td>
-                        <td th:unless="${yo.es('VETERINARIO')}" th:text="${c.veterinario.nombre + ' ' + c.veterinario.apellidos}">Vet</td>
-                        <td><span th:class="'estado estado-' + ${c.estado.css}" th:text="${c.estado.texto}">Pendiente</span></td>
+                        <td data-etiqueta="Servicio" th:text="${c.servicio.nombre}">Servicio</td>
+                        <td data-etiqueta="Veterinario" th:unless="${yo.es('VETERINARIO')}" th:text="${c.veterinario.nombre + ' ' + c.veterinario.apellidos}">Vet</td>
+                        <td data-etiqueta="Estado"><span th:class="'estado estado-' + ${c.estado.css}" th:text="${c.estado.texto}">Pendiente</span></td>
                         <td class="acciones-fila">
-                            <!-- Recepción: cita que aún no llega -->
-                            <th:block th:if="${yo.es('RECEPCIONISTA') and c.estado.esPendiente()}">
-                                <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_ESPERA', 'Registrar llegada', 'btn-primario')}"></form>
-                                <details class="menu">
-                                    <summary class="btn btn-chico">Más acciones</summary>
-                                    <div class="menu-lista">
-                                        <th:block th:if="${c.estado.name() == 'PENDIENTE'}">
-                                            <form th:replace="~{fragments :: estadoBtn(${c}, 'CONFIRMADA', 'Marcar confirmada', '')}"></form>
-                                        </th:block>
-                                        <a class="btn btn-chico" th:href="@{/citas/{id}/reprogramar(id=${c.id})}">Reprogramar</a>
-                                        <form th:replace="~{fragments :: estadoBtn(${c}, 'NO_ASISTIO', 'No asistió', '')}"></form>
-                                        <a class="btn btn-chico btn-texto-peligro" th:href="@{/citas/{id}/cancelar(id=${c.id})}">Cancelar cita</a>
-                                    </div>
-                                </details>
-                            </th:block>
-                            <a class="btn btn-chico" th:href="@{/expediente/{id}(id=${c.mascota.id})}">Expediente</a>
-                            <th:block th:if="${c.estado.name() == 'EN_ESPERA'}">
-                                <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_CONSULTA', 'Pasar a consulta', 'btn-primario')}"></form>
-                                <a class="btn btn-chico" th:if="${yo.es('VETERINARIO') and c.urgencia}" th:href="@{/consultas/nueva(citaId=${c.id})}">Registrar consulta</a>
-                            </th:block>
-                            <th:block th:if="${yo.es('VETERINARIO') and c.estado.name() == 'EN_CONSULTA'}">
-                                <a class="btn btn-chico btn-primario" th:href="@{/consultas/nueva(citaId=${c.id})}">Registrar consulta</a>
-                            </th:block>
+                            <div class="acciones-agenda">
+                                <!-- Recepción: cita que aún no llega -->
+                                <th:block th:if="${yo.es('RECEPCIONISTA') and c.estado.esPendiente()}">
+                                    <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_ESPERA', 'Registrar llegada', 'btn-primario')}"></form>
+                                    <details class="menu">
+                                        <summary class="btn btn-chico">Más acciones</summary>
+                                        <div class="menu-lista">
+                                            <th:block th:if="${c.estado.name() == 'PENDIENTE'}">
+                                                <form th:replace="~{fragments :: estadoBtn(${c}, 'CONFIRMADA', 'Marcar confirmada', '')}"></form>
+                                            </th:block>
+                                            <a class="btn btn-chico" th:href="@{/citas/{id}/reprogramar(id=${c.id})}">Reprogramar</a>
+                                            <form th:replace="~{fragments :: estadoBtn(${c}, 'NO_ASISTIO', 'No asistió', '')}"></form>
+                                            <a class="btn btn-chico btn-texto-peligro" th:href="@{/citas/{id}/cancelar(id=${c.id})}">Cancelar cita</a>
+                                        </div>
+                                    </details>
+                                </th:block>
+                                <a class="btn btn-chico" th:href="@{/expediente/{id}(id=${c.mascota.id})}">Expediente</a>
+                                <th:block th:if="${c.estado.name() == 'EN_ESPERA'}">
+                                    <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_CONSULTA', 'Pasar a consulta', 'btn-primario')}"></form>
+                                    <a class="btn btn-chico" th:if="${yo.es('VETERINARIO') and c.urgencia}" th:href="@{/consultas/nueva(citaId=${c.id})}">Registrar consulta</a>
+                                </th:block>
+                                <th:block th:if="${yo.es('VETERINARIO') and c.estado.name() == 'EN_CONSULTA'}">
+                                    <a class="btn btn-chico btn-primario" th:href="@{/consultas/nueva(citaId=${c.id})}">Registrar consulta</a>
+                                </th:block>
+                            </div>
                         </td>
                     </tr>
                     </tbody>

@@ -24,7 +24,7 @@
           data-confirmar="¿Registrar el corte de caja con el efectivo contado capturado?">
         <div class="campo">
             <label for="efectivoContado">Efectivo contado en caja (MXN)</label>
-            <input id="efectivoContado" name="efectivoContado" type="text" inputmode="decimal" required placeholder="0.00"
+            <input id="efectivoContado" name="efectivoContado" type="number" min="0" step="0.01" required placeholder="0.00"
                    th:value="${form.efectivoContado}" th:aria-invalid="${campoError == 'efectivoContado'}">
             <p th:replace="~{fragments :: err('efectivoContado')}"></p>
         </div>

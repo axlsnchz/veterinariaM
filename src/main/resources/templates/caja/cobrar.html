@@ -27,7 +27,8 @@
         </div>
     </section>
 
-    <form class="panel seccion" th:action="@{/caja/cobrar}" method="post">
+    <form class="panel seccion" th:action="@{/caja/cobrar}" method="post"
+          data-confirmar="¿Registrar el pago y emitir el ticket? Se descontará el inventario y el ticket no se podrá editar.">
         <input type="hidden" name="citaId" th:value="${form.citaId}">
 
         <h2>Productos del inventario (opcional si hay cargos de consulta)</h2>
@@ -52,7 +53,7 @@
         <div class="columnas">
             <div class="campo">
                 <label for="descuentoPorcentaje">Descuento (%)</label>
-                <input id="descuentoPorcentaje" name="descuentoPorcentaje" type="text" inputmode="decimal" th:value="${form.descuentoPorcentaje}"
+                <input id="descuentoPorcentaje" name="descuentoPorcentaje" type="number" min="0" max="100" step="0.01" th:value="${form.descuentoPorcentaje}"
                        th:aria-invalid="${campoError == 'descuentoPorcentaje'}" placeholder="0">
                 <p class="ayuda">De 0 a 100%.</p>
                 <p th:replace="~{fragments :: err('descuentoPorcentaje')}"></p>
@@ -68,7 +69,7 @@
         <div class="columnas">
             <div class="campo">
                 <label for="montoRecibido">Monto recibido (solo si es efectivo)</label>
-                <input id="montoRecibido" name="montoRecibido" type="text" inputmode="decimal" placeholder="500.00" th:value="${form.montoRecibido}"
+                <input id="montoRecibido" name="montoRecibido" type="number" min="0" step="0.01" placeholder="500.00" th:value="${form.montoRecibido}"
                        th:aria-invalid="${campoError == 'montoRecibido'}">
                 <p class="ayuda">Se usa para calcular el cambio.</p>
                 <p th:replace="~{fragments :: err('montoRecibido')}"></p>

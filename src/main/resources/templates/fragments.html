@@ -47,12 +47,12 @@
     </div>
 </header>
 
-<!-- Sub-navegación de Configuración -->
-<nav th:fragment="configNav(activa)" class="subnav" aria-label="Configuración">
+<!-- Sub-navegación de Configuración (solo ADMIN; usa <div> para no colisionar con el selector de etiqueta "nav" en fragments :: nav) -->
+<div th:fragment="configNav(activa)" th:if="${yo != null and yo.es('ADMIN')}" class="subnav" role="navigation" aria-label="Configuración">
     <a th:href="@{/usuarios}" th:aria-current="${activa == 'usuarios'} ? 'page'">Usuarios</a>
     <a th:href="@{/servicios}" th:aria-current="${activa == 'servicios'} ? 'page'">Servicios</a>
     <a th:href="@{/recordatorios}" th:aria-current="${activa == 'recordatorios'} ? 'page'">Recordatorios</a>
-</nav>
+</div>
 
 <!-- Mensajes generales (los de un campo se muestran junto al campo) -->
 <div th:fragment="avisos">

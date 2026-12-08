@@ -105,6 +105,9 @@ public class RecordatorioService {
         }
         Recordatorio r = recordatorios.findById(id).orElseThrow(() -> new ReglaException("Ese recordatorio no existe."));
         r.setEstado(respuesta);
+        if (respuesta == EstadoRecordatorio.FALLIDO) {
+            r.setResultadoLlamada(null);
+        }
         if (respuesta == EstadoRecordatorio.CONFIRMADO && r.getCita() != null
                 && r.getCita().getEstado() == EstadoCita.PENDIENTE) {
             r.getCita().setEstado(EstadoCita.CONFIRMADA);

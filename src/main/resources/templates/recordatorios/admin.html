@@ -39,18 +39,21 @@
                           th:text="${r.estado.texto}">Enviado</span>
                 </td>
                 <td class="acciones-fila">
-                    <form class="en-linea" th:action="@{/recordatorios/{id}/simular(id=${r.id})}" method="post">
-                        <input type="hidden" name="estado" value="CONFIRMADO">
-                        <button type="submit" class="btn btn-chico">Confirmó</button>
-                    </form>
-                    <form class="en-linea" th:action="@{/recordatorios/{id}/simular(id=${r.id})}" method="post">
-                        <input type="hidden" name="estado" value="REPROGRAMAR">
-                        <button type="submit" class="btn btn-chico">Reprogramar</button>
-                    </form>
-                    <form class="en-linea" th:action="@{/recordatorios/{id}/simular(id=${r.id})}" method="post">
-                        <input type="hidden" name="estado" value="FALLIDO">
-                        <button type="submit" class="btn btn-chico btn-texto-peligro">Falló</button>
-                    </form>
+                    <th:block th:if="${r.estado.name() == 'ENVIADO'}">
+                        <form class="en-linea" th:action="@{/recordatorios/{id}/simular(id=${r.id})}" method="post">
+                            <input type="hidden" name="estado" value="CONFIRMADO">
+                            <button type="submit" class="btn btn-chico">Confirmó</button>
+                        </form>
+                        <form class="en-linea" th:action="@{/recordatorios/{id}/simular(id=${r.id})}" method="post">
+                            <input type="hidden" name="estado" value="REPROGRAMAR">
+                            <button type="submit" class="btn btn-chico">Reprogramar</button>
+                        </form>
+                        <form class="en-linea" th:action="@{/recordatorios/{id}/simular(id=${r.id})}" method="post">
+                            <input type="hidden" name="estado" value="FALLIDO">
+                            <button type="submit" class="btn btn-chico btn-texto-peligro">Falló</button>
+                        </form>
+                    </th:block>
+                    <span class="apagado" th:unless="${r.estado.name() == 'ENVIADO'}">—</span>
                 </td>
             </tr>
             </tbody>

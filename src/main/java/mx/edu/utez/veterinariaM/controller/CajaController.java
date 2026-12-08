@@ -138,7 +138,7 @@ public class CajaController {
                                  Model model, RedirectAttributes ra) {
         try {
             CorteCaja c = caja.registrarCorte(form, yo.getId());
-            ra.addFlashAttribute("ok", "Corte " + c.getFolio() + " registrado. Diferencia en efectivo: $" + c.getDiferencia() + ".");
+            ra.addFlashAttribute("ok", "Corte " + c.getFolio() + " registrado. Diferencia en efectivo: " + c.getDiferenciaTexto() + ".");
             return "redirect:/caja";
         } catch (ReglaException e) {
             LocalDate hoy = LocalDate.now();
