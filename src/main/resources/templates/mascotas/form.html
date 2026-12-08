@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${mascota.id == null ? 'Agregar mascota' : 'Editar mascota'})}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta">
+        <a th:href="@{/clientes}">Pacientes</a> / <a th:href="@{/clientes/{id}(id=${cliente.id})}" th:text="${cliente.nombreCompleto}">Cliente</a>
+        / <span th:text="${mascota.id == null} ? 'Nueva mascota' : ${mascota.nombre}">Mascota</span>
+    </nav>
+    <h1 th:text="${mascota.id == null} ? 'Agregar mascota' : 'Editar mascota'">Agregar mascota</h1>
+    <p class="apagado" th:if="${mascota.id == null}">Al guardar se le asigna un ID único y se abre su expediente clínico.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="panel" th:action="@{/mascotas/guardar}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="id" th:value="${mascota.id}">
+        <input type="hidden" name="clienteId" th:value="${cliente.id}">
+        <div class="columnas">
+            <div class="campo">
+                <label for="nombre">Nombre</label>
+                <input id="nombre" name="nombre" type="text" required maxlength="60" placeholder="Firulais"
+                       th:value="${mascota.nombre}" th:aria-invalid="${campoError == 'nombre'}">
+                <p th:replace="~{fragments :: err('nombre')}"></p>
+            </div>
+            <div class="campo">
+                <label for="especie">Especie</label>
+                <select id="especie" name="especie" required th:aria-invalid="${campoError == 'especie'}">
+                    <option value="">Elige la especie</option>
+                    <option th:each="e : ${especies}" th:value="${e}" th:text="${e.texto}" th:selected="${e == mascota.especie}">Perro</option>
+                </select>
+                <p th:replace="~{fragments :: err('especie')}"></p>
+            </div>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="raza">Raza <span class="opcional">(opcional)</span></label>
+                <input id="raza" name="raza" type="text" maxlength="60" placeholder="Mestizo" th:value="${mascota.raza}">
+            </div>
+            <div class="campo">
+                <label for="fechaNacimiento">Fecha de nacimiento aproximada <span class="opcional">(opcional)</span></label>
+                <input id="fechaNacimiento" name="fechaNacimiento" type="date" th:max="${#temporals.createToday()}"
+                       th:value="${mascota.fechaNacimiento}" th:aria-invalid="${campoError == 'fechaNacimiento'}">
+                <p th:replace="~{fragments :: err('fechaNacimiento')}"></p>
+            </div>
+        </div>
+        <fieldset>
+            <legend>Sexo</legend>
+            <div class="opciones">
+                <label><input type="radio" name="sexo" value="Macho" required th:checked="${mascota.sexo == 'Macho'}"> Macho</label>
+                <label><input type="radio" name="sexo" value="Hembra" th:checked="${mascota.sexo == 'Hembra'}"> Hembra</label>
+            </div>
+            <p th:replace="~{fragments :: err('sexo')}"></p>
+        </fieldset>
+        <fieldset>
+            <legend>¿Está esterilizado?</legend>
+            <div class="opciones">
+                <label><input type="radio" name="esterilizado" value="true" th:checked="${mascota.esterilizado}"> Sí</label>
+                <label><input type="radio" name="esterilizado" value="false" th:checked="${!mascota.esterilizado}"> No</label>
+            </div>
+        </fieldset>
+        <div class="campo">
+            <label for="senas">Color y señas particulares <span class="opcional">(opcional)</span></label>
+            <input id="senas" name="senas" type="text" maxlength="150" placeholder="Café con mancha blanca en el pecho" th:value="${mascota.senas}">
+        </div>
+        <div class="campo">
+            <label for="archivoFoto">Foto <span class="opcional">(opcional)</span></label>
+            <input id="archivoFoto" name="archivoFoto" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                   th:aria-invalid="${campoError == 'foto'}" aria-describedby="ayuda-foto">
+            <p class="ayuda" id="ayuda-foto" th:text="${mascota.tieneFoto} ? 'Ya tiene foto. Sube otra solo si quieres reemplazarla. JPG o PNG, máximo 2 MB.' : 'JPG o PNG, máximo 2 MB.'">JPG o PNG</p>
+            <p th:replace="~{fragments :: err('foto')}"></p>
+        </div>
+        <div class="acciones">
+            <a class="btn" th:href="@{/clientes/{id}(id=${cliente.id})}">Cancelar</a>
+            <button type="submit" class="btn btn-primario" th:text="${mascota.id == null} ? 'Agregar mascota' : 'Guardar cambios'">Guardar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Agenda')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <div class="encabezado">
+        <div>
+            <h1 th:text="${yo.es('VETERINARIO')} ? 'Mi agenda' : 'Agenda'">Agenda</h1>
+            <p class="apagado" th:text="${titulo}">lunes 7 de diciembre</p>
+        </div>
+        <div class="grupo" th:if="${yo.es('RECEPCIONISTA')}">
+            <a class="btn" th:href="@{/citas/urgencia}">Registrar urgencia</a>
+            <a class="btn btn-primario" th:href="@{/citas/nueva(fecha=${fecha})}">Nueva cita</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <div class="controles">
+        <nav class="grupo" aria-label="Cambiar fecha">
+            <a class="btn btn-chico" th:href="@{/citas(fecha=${anterior},vista=${vista})}" th:text="${vista == 'semana'} ? 'Semana anterior' : 'Día anterior'">Anterior</a>
+            <a class="btn btn-chico" th:href="@{/citas(vista=${vista})}">Hoy</a>
+            <a class="btn btn-chico" th:href="@{/citas(fecha=${siguiente},vista=${vista})}" th:text="${vista == 'semana'} ? 'Semana siguiente' : 'Día siguiente'">Siguiente</a>
+            <form th:action="@{/citas}" method="get" class="grupo">
+                <label for="ir" class="oculto">Ir a la fecha</label>
+                <input id="ir" type="date" name="fecha" th:value="${fecha}">
+                <input type="hidden" name="vista" th:value="${vista}">
+                <button type="submit" class="btn btn-chico">Ir</button>
+            </form>
+        </nav>
+        <nav class="segmentado" aria-label="Tipo de vista">
+            <a th:href="@{/citas(fecha=${fecha},vista='dia')}" th:aria-current="${vista == 'dia'} ? 'page'">Día</a>
+            <a th:href="@{/citas(fecha=${fecha},vista='semana')}" th:aria-current="${vista == 'semana'} ? 'page'">Semana</a>
+        </nav>
+    </div>
+
+    <div class="agenda">
+        <!-- Fila de espera de hoy: turnos visibles para Recepción y el veterinario -->
+        <section class="fila panel" aria-labelledby="t-fila">
+            <h2 id="t-fila">Fila de espera <span class="apagado" th:text="${#lists.size(fila)} + ' hoy'">0 hoy</span></h2>
+            <p class="apagado" th:if="${#lists.isEmpty(fila)}"
+               th:text="${yo.es('VETERINARIO')} ? 'Nadie te espera por ahora. Cuando Recepción registre una llegada aparecerá aquí.' : 'Nadie espera por ahora. Registra la llegada desde la cita.'">Nadie espera</p>
+            <ol class="turnos" th:unless="${#lists.isEmpty(fila)}">
+                <li th:each="c, i : ${fila}" th:classappend="${c.urgencia} ? 'urgente'">
+                    <span class="turno" th:text="${i.count}" th:aria-label="'Turno ' + ${i.count}">1</span>
+                    <div>
+                        <p><strong th:text="${c.mascota.nombre}">Mascota</strong>
+                            <span class="etiqueta etiqueta-urgencia" th:if="${c.urgencia}">Urgencia</span></p>
+                        <p class="apagado" th:text="${c.servicio.nombre + (yo.es('VETERINARIO') ? '' : ' con ' + c.veterinario.nombre)}">Servicio</p>
+                        <p class="apagado" th:text="'Llegó a las ' + ${#temporals.format(c.llegada, 'HH:mm')}">Llegó</p>
+                    </div>
+                    <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_CONSULTA', 'Pasar a consulta', 'btn-primario')}"></form>
+                </li>
+            </ol>
+            <p><a th:href="@{/citas(fecha=${fecha},vista=${vista})}">Actualizar</a></p>
+        </section>
+
+        <section aria-labelledby="t-citas">
+            <h2 id="t-citas" class="oculto">Citas</h2>
+            <div class="vacio" th:if="${#lists.isEmpty(citas)}">
+                <p><strong th:text="${vista == 'semana'} ? 'No hay citas esta semana.' : 'No hay citas este día.'">Sin citas</strong></p>
+                <a class="btn btn-primario" th:if="${yo.es('RECEPCIONISTA')}" th:href="@{/citas/nueva(fecha=${fecha})}">Agendar una cita</a>
+            </div>
+            <div class="tabla-scroll" th:unless="${#lists.isEmpty(citas)}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th scope="col" th:if="${vista == 'semana'}">Día</th>
+                        <th scope="col">Hora</th><th scope="col">Paciente</th><th scope="col">Servicio</th>
+                        <th scope="col" th:unless="${yo.es('VETERINARIO')}">Veterinario</th>
+                        <th scope="col">Estado</th><th scope="col"><span class="oculto">Acciones</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${citas}" th:classappend="${!c.estado.ocupaHorario()} ? 'tenue'">
+                        <td class="num" th:if="${vista == 'semana'}" th:text="${#temporals.format(c.inicio, 'EEE dd/MM')}">lun 07/12</td>
+                        <td class="num" th:text="${#temporals.format(c.inicio, 'HH:mm')} + '–' + ${#temporals.format(c.fin, 'HH:mm')}">09:00–09:30</td>
+                        <td>
+                            <strong th:text="${c.mascota.nombre}">Mascota</strong>
+                            <span class="etiqueta etiqueta-urgencia" th:if="${c.urgencia}">Urgencia</span><br>
+                            <span class="apagado" th:text="${c.mascota.cliente.nombreCompleto} + ', ' + ${c.mascota.cliente.telefono}">Dueño</span>
+                            <br th:if="${c.retrasada}"><span class="etiqueta etiqueta-aviso" th:if="${c.retrasada}">Retraso de más de 30 min, cliente avisado</span>
+                        </td>
+                        <td th:text="${c.servicio.nombre}">Servicio</td>
+                        <td th:unless="${yo.es('VETERINARIO')}" th:text="${c.veterinario.nombre + ' ' + c.veterinario.apellidos}">Vet</td>
+                        <td><span th:class="'estado estado-' + ${c.estado.css}" th:text="${c.estado.texto}">Pendiente</span></td>
+                        <td class="acciones-fila">
+                            <!-- Recepción: cita que aún no llega -->
+                            <th:block th:if="${yo.es('RECEPCIONISTA') and c.estado.esPendiente()}">
+                                <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_ESPERA', 'Registrar llegada', 'btn-primario')}"></form>
+                                <details class="menu">
+                                    <summary class="btn btn-chico">Más acciones</summary>
+                                    <div class="menu-lista">
+                                        <th:block th:if="${c.estado.name() == 'PENDIENTE'}">
+                                            <form th:replace="~{fragments :: estadoBtn(${c}, 'CONFIRMADA', 'Marcar confirmada', '')}"></form>
+                                        </th:block>
+                                        <a class="btn btn-chico" th:href="@{/citas/{id}/reprogramar(id=${c.id})}">Reprogramar</a>
+                                        <form th:replace="~{fragments :: estadoBtn(${c}, 'NO_ASISTIO', 'No asistió', '')}"></form>
+                                        <a class="btn btn-chico btn-texto-peligro" th:href="@{/citas/{id}/cancelar(id=${c.id})}">Cancelar cita</a>
+                                    </div>
+                                </details>
+                            </th:block>
+                            <th:block th:if="${c.estado.name() == 'EN_ESPERA'}">
+                                <form th:replace="~{fragments :: estadoBtn(${c}, 'EN_CONSULTA', 'Pasar a consulta', 'btn-primario')}"></form>
+                            </th:block>
+                            <th:block th:if="${c.estado.name() == 'EN_CONSULTA'}">
+                                <form th:replace="~{fragments :: estadoBtn(${c}, 'ATENDIDA', 'Marcar atendida', 'btn-primario')}"></form>
+                            </th:block>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

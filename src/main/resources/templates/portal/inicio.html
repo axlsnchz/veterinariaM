@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis citas')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <div class="encabezado">
+        <div>
+            <h1 th:text="'Hola, ' + ${cliente.nombre}">Hola</h1>
+            <p class="apagado" th:text="'Tienes ' + ${#lists.size(proximas)} + ' de ' + ${maximo} + ' citas pendientes posibles.'">Tienes 0 de 3</p>
+        </div>
+        <a class="btn btn-primario" th:if="${#lists.size(proximas) < maximo and !#lists.isEmpty(mascotas)}" th:href="@{/portal/citas/nueva}">Agendar cita</a>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+    <p class="aviso aviso-info" th:if="${#lists.size(proximas) >= maximo}">Ya tienes 3 citas pendientes. Para agendar otra, cancela una o espera a que pase.</p>
+
+    <section aria-labelledby="t-proximas">
+        <h2 id="t-proximas">Próximas citas</h2>
+        <div class="vacio" th:if="${#lists.isEmpty(proximas)}">
+            <p><strong>No tienes citas pendientes.</strong></p>
+            <a class="btn btn-primario" th:if="${!#lists.isEmpty(mascotas)}" th:href="@{/portal/citas/nueva}">Agendar cita</a>
+        </div>
+        <ul class="mascotas" th:unless="${#lists.isEmpty(proximas)}">
+            <li class="mascota" th:each="c : ${proximas}">
+                <span class="foto" aria-hidden="true" th:text="${#temporals.format(c.inicio, 'dd')}">07</span>
+                <div>
+                    <p><strong th:text="${#temporals.format(c.inicio, 'dd/MM/yyyy HH:mm')}">fecha</strong></p>
+                    <p th:text="${c.mascota.nombre} + ', ' + ${c.servicio.nombre}">Mascota</p>
+                    <p class="apagado" th:text="'Con ' + ${c.veterinario.nombre} + ' ' + ${c.veterinario.apellidos}">Vet</p>
+                </div>
+                <div class="grupo" th:if="${c.inicio.isAfter(limiteCambios)}">
+                    <a class="btn btn-chico" th:href="@{/portal/citas/{id}/reprogramar(id=${c.id})}">Reprogramar</a>
+                    <a class="btn btn-chico btn-texto-peligro" th:href="@{/portal/citas/{id}/cancelar(id=${c.id})}">Cancelar</a>
+                </div>
+                <p class="ayuda grupo" th:unless="${c.inicio.isAfter(limiteCambios)}">Faltan menos de 2 horas. Para cambios, llama a la clínica.</p>
+            </li>
+        </ul>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-mascotas">
+        <h2 id="t-mascotas">Mis mascotas</h2>
+        <p class="apagado" th:if="${#lists.isEmpty(mascotas)}">Aún no hay mascotas registradas. Pide en Recepción que las den de alta.</p>
+        <ul th:unless="${#lists.isEmpty(mascotas)}">
+            <li th:each="m : ${mascotas}"><strong th:text="${m.nombre}">Mascota</strong> <span class="apagado" th:text="${m.especie.texto} + ', ID ' + ${m.codigo}">Perro</span></li>
+        </ul>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-historial" th:unless="${#lists.isEmpty(anteriores)}">
+        <h2 id="t-historial">Citas anteriores</h2>
+        <div class="tabla-scroll">
+            <table>
+                <thead><tr><th scope="col">Fecha</th><th scope="col">Mascota</th><th scope="col">Servicio</th><th scope="col">Estado</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${anteriores}">
+                    <td class="num" th:text="${#temporals.format(c.inicio, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td th:text="${c.mascota.nombre}">mascota</td>
+                    <td th:text="${c.servicio.nombre}">servicio</td>
+                    <td><span th:class="'estado estado-' + ${c.estado.css}" th:text="${c.estado.texto}">Atendida</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

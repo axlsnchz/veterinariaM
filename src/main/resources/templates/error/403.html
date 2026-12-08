@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sin permiso')}"></head>
+<body class="acceso">
+<main id="contenido" class="tarjeta-acceso">
+    <h1>No tienes permiso para ver esta página</h1>
+    <p class="apagado">Tu rol no incluye esta sección. Si crees que es un error, habla con el administrador.</p>
+    <a class="btn btn-primario" th:href="@{/}">Ir a mi inicio</a>
+</main>
+</body>
+</html>

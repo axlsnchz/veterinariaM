@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Restablecer contraseña')}"></head>
+<body class="acceso">
+<main id="contenido" class="tarjeta-acceso">
+    <p class="marca-acceso">Clínica Veterinaria Mascotas</p>
+    <h1>Restablece tu contraseña</h1>
+
+    <th:block th:if="${enviado}">
+        <p class="aviso aviso-ok" role="status">Si el correo está registrado, te enviamos un enlace. Ábrelo en los próximos 30 minutos; solo funciona una vez.</p>
+        <p><a th:href="@{/login}">Volver a iniciar sesión</a></p>
+    </th:block>
+
+    <th:block th:unless="${enviado}">
+        <p class="apagado">Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>
+        <form th:action="@{/recuperar}" method="post">
+            <div class="campo">
+                <label for="correo">Correo</label>
+                <input id="correo" name="correo" type="email" required autocomplete="email" autofocus placeholder="nombre@correo.com">
+            </div>
+            <button type="submit" class="btn btn-primario">Enviar enlace</button>
+        </form>
+        <p><a th:href="@{/login}">Volver a iniciar sesión</a></p>
+    </th:block>
+</main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Iniciar sesión')}"></head>
+<body class="acceso">
+<main id="contenido" class="tarjeta-acceso">
+    <p class="marca-acceso">Clínica Veterinaria Mascotas</p>
+    <h1>Inicia sesión</h1>
+    <p class="apagado">Personal de la clínica y clientes entran aquí con su correo.</p>
+
+    <p class="aviso aviso-ok" role="status" th:if="${param.salida}">Cerraste sesión.</p>
+    <p class="aviso aviso-ok" role="status" th:if="${param.clave}">Contraseña guardada. Ya puedes iniciar sesión.</p>
+    <p class="aviso aviso-info" role="status" th:if="${param.expirada}">Tu sesión terminó por inactividad. Vuelve a iniciar sesión.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="campo">
+            <label for="correo">Correo</label>
+            <input id="correo" name="correo" type="email" required autocomplete="username" autofocus
+                   placeholder="nombre@correo.com" th:value="${correo}">
+        </div>
+        <div class="campo">
+            <label for="clave">Contraseña</label>
+            <div class="clave">
+                <input id="clave" name="clave" type="password" required autocomplete="current-password">
+                <button type="button" class="btn" data-mostrar="clave" aria-pressed="false">Mostrar</button>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primario">Iniciar sesión</button>
+    </form>
+    <p><a th:href="@{/recuperar}">¿Olvidaste tu contraseña?</a></p>
+</main>
+</body>
+</html>

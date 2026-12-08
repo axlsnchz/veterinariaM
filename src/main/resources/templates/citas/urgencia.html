@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registrar urgencia')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/citas}">Agenda</a> / Urgencia</nav>
+    <h1>Registrar urgencia</h1>
+    <p class="apagado">El paciente entra al inicio de la fila. Si otras citas se retrasan más de 30 minutos, avisamos a sus dueños.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="panel" th:action="@{/citas/urgencia}" method="post">
+        <div class="campo">
+            <label for="mascotaId">Mascota</label>
+            <select id="mascotaId" name="mascotaId" required autofocus th:aria-invalid="${campoError == 'mascota'}">
+                <option value="">Elige la mascota</option>
+                <option th:each="m : ${mascotas}" th:value="${m.id}" th:selected="${m.id == form.mascotaId}"
+                        th:text="${m.nombre} + ' (' + ${m.cliente.nombreCompleto} + ', ' + ${m.cliente.telefono} + ')'">Mascota</option>
+            </select>
+            <p class="ayuda">¿No está registrada? <a th:href="@{/clientes/nuevo}">Registra al cliente</a> y vuelve aquí.</p>
+            <p th:replace="~{fragments :: err('mascota')}"></p>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="servicioId">Servicio</label>
+                <select id="servicioId" name="servicioId" required th:aria-invalid="${campoError == 'servicio'}">
+                    <option value="">Elige el servicio</option>
+                    <option th:each="s : ${servicios}" th:value="${s.id}" th:selected="${s.id == form.servicioId}"
+                            th:text="${s.nombre} + ' (' + ${s.duracionMin} + ' min)'">Servicio</option>
+                </select>
+                <p th:replace="~{fragments :: err('servicio')}"></p>
+            </div>
+            <div class="campo">
+                <label for="vetId">Veterinario</label>
+                <select id="vetId" name="vetId" required th:aria-invalid="${campoError == 'veterinario'}">
+                    <option value="">Elige el veterinario</option>
+                    <option th:each="v : ${veterinarios}" th:value="${v.id}" th:selected="${v.id == form.vetId}"
+                            th:text="${v.nombre + ' ' + v.apellidos}">Vet</option>
+                </select>
+                <p th:replace="~{fragments :: err('veterinario')}"></p>
+            </div>
+        </div>
+        <div class="campo">
+            <label for="motivo">Qué le pasa <span class="opcional">(opcional)</span></label>
+            <textarea id="motivo" name="motivo" maxlength="250" rows="3" placeholder="Ej. atropellado, sangrado en pata trasera" th:text="${form.motivo}"></textarea>
+            <p class="ayuda" id="motivo-contador" aria-live="polite">Hasta 250 caracteres</p>
+        </div>
+        <div class="acciones">
+            <a class="btn" th:href="@{/citas}">Cancelar</a>
+            <button type="submit" class="btn btn-peligro">Registrar urgencia</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

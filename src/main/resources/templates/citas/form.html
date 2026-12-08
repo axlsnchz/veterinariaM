@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${form.citaId == null ? 'Agendar cita' : 'Reprogramar cita'})}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta">
+        <a th:href="@{${volver}}" th:text="${volver == '/portal'} ? 'Mis citas' : 'Agenda'">Agenda</a> /
+        <span th:text="${form.citaId == null} ? 'Nueva cita' : 'Reprogramar'">Nueva cita</span>
+    </nav>
+    <h1 th:text="${form.citaId == null} ? 'Agendar cita' : 'Reprogramar cita'">Agendar cita</h1>
+    <p class="apagado">Elige paciente, servicio, veterinario y fecha; después te mostramos solo los horarios libres.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="panel" th:action="@{${base} + '/guardar'}" method="post">
+        <input type="hidden" name="citaId" th:value="${form.citaId}">
+
+        <fieldset>
+            <legend>1. Paciente, servicio y fecha</legend>
+            <div class="campo">
+                <label for="mascotaId">Mascota</label>
+                <select id="mascotaId" name="mascotaId" required th:aria-invalid="${campoError == 'mascota'}">
+                    <option value="">Elige la mascota</option>
+                    <option th:each="m : ${mascotas}" th:value="${m.id}" th:selected="${m.id == form.mascotaId}"
+                            th:text="${volver == '/portal'} ? ${m.nombre} : ${m.nombre} + ' (' + ${m.cliente.nombreCompleto} + ', ' + ${m.cliente.telefono} + ')'">Mascota</option>
+                </select>
+                <p class="ayuda" th:if="${#lists.isEmpty(mascotas)}">No hay mascotas activas. Regístrala primero en Pacientes.</p>
+                <p th:replace="~{fragments :: err('mascota')}"></p>
+            </div>
+            <div class="columnas">
+                <div class="campo">
+                    <label for="servicioId">Servicio</label>
+                    <select id="servicioId" name="servicioId" required th:aria-invalid="${campoError == 'servicio'}">
+                        <option value="">Elige el servicio</option>
+                        <option th:each="s : ${servicios}" th:value="${s.id}" th:selected="${s.id == form.servicioId}"
+                                th:text="${s.nombre} + ' (' + ${s.duracionMin} + ' min)'">Consulta (30 min)</option>
+                    </select>
+                    <p th:replace="~{fragments :: err('servicio')}"></p>
+                </div>
+                <div class="campo">
+                    <label for="vetId">Veterinario</label>
+                    <select id="vetId" name="vetId" required th:aria-invalid="${campoError == 'veterinario'}">
+                        <option value="">Elige el veterinario</option>
+                        <option th:each="v : ${veterinarios}" th:value="${v.id}" th:selected="${v.id == form.vetId}"
+                                th:text="${v.nombre + ' ' + v.apellidos}">Vet</option>
+                    </select>
+                    <p th:replace="~{fragments :: err('veterinario')}"></p>
+                </div>
+            </div>
+            <div class="campo">
+                <label for="fecha">Fecha</label>
+                <input id="fecha" name="fecha" type="date" required th:min="${hoy}" th:max="${maximo}" th:value="${form.fecha}" aria-describedby="ayuda-fecha">
+                <p class="ayuda" id="ayuda-fecha">Lunes a sábado, de 9:00 a 19:00, hasta 60 días adelante.</p>
+            </div>
+            <button type="submit" class="btn" formmethod="get" formnovalidate
+                    th:formaction="@{${form.citaId == null ? base + '/nueva' : base + '/' + form.citaId + '/reprogramar'}}">Ver horarios disponibles</button>
+        </fieldset>
+
+        <fieldset th:if="${consultado}">
+            <legend>2. Horario</legend>
+            <div class="vacio" th:if="${#lists.isEmpty(horarios)}">
+                <p><strong th:text="${domingo} ? 'La clínica no abre los domingos.' : 'No hay horarios libres ese día con este veterinario.'">Sin horarios</strong></p>
+                <p class="apagado">Prueba otra fecha u otro veterinario.</p>
+            </div>
+            <div class="horarios" th:unless="${#lists.isEmpty(horarios)}" role="radiogroup" aria-label="Horarios libres">
+                <label class="hora" th:each="h : ${horarios}">
+                    <input type="radio" name="hora" required th:value="${h}" th:checked="${#strings.toString(h) == form.hora}">
+                    <span th:text="${h}">09:00</span>
+                </label>
+            </div>
+            <p th:replace="~{fragments :: err('hora')}"></p>
+        </fieldset>
+
+        <fieldset th:unless="${#lists.isEmpty(horarios)}">
+            <legend>3. Motivo <span class="opcional">(opcional)</span></legend>
+            <label for="motivo" class="oculto">Motivo de la cita</label>
+            <textarea id="motivo" name="motivo" maxlength="250" rows="3" placeholder="Ej. revisión porque no quiere comer desde ayer"
+                      th:text="${form.motivo}" th:aria-invalid="${campoError == 'motivo'}"></textarea>
+            <p class="ayuda" id="motivo-contador" aria-live="polite">Hasta 250 caracteres</p>
+            <p th:replace="~{fragments :: err('motivo')}"></p>
+        </fieldset>
+
+        <div class="acciones">
+            <a class="btn" th:href="@{${volver}}">Cancelar</a>
+            <button type="submit" class="btn btn-primario" th:disabled="${#lists.isEmpty(horarios)}"
+                    th:text="${form.citaId == null} ? 'Agendar cita' : 'Guardar nuevo horario'">Agendar cita</button>
+        </div>
+        <p class="ayuda" style="text-align:right" th:if="${#lists.isEmpty(horarios)}">Elige un horario para poder agendar.</p>
+    </form>
+</main>
+</body>
+</html>

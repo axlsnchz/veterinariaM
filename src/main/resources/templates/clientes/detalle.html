@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${cliente.nombreCompleto})}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/clientes}">Pacientes</a> / <span th:text="${cliente.nombreCompleto}">Cliente</span></nav>
+    <div class="encabezado">
+        <div>
+            <h1 th:text="${cliente.nombreCompleto}">Cliente</h1>
+            <span th:class="${cliente.activo} ? 'estado estado-activo' : 'estado estado-inactivo'" th:text="${cliente.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+        </div>
+        <div class="grupo" th:if="${yo.es('RECEPCIONISTA')}">
+            <form method="post" th:action="@{/clientes/{id}/estado(id=${cliente.id})}" class="en-linea"
+                  th:data-confirmar="${cliente.activo} ? '¿Deshabilitar a este cliente? Sus mascotas no aparecerán en la agenda; su historial se conserva.' : '¿Reactivar a este cliente?'">
+                <button type="submit" th:class="${cliente.activo} ? 'btn btn-texto-peligro' : 'btn'" th:text="${cliente.activo} ? 'Deshabilitar cliente' : 'Reactivar cliente'">Deshabilitar</button>
+            </form>
+            <a class="btn" th:href="@{/clientes/{id}/editar(id=${cliente.id})}">Editar datos</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <div class="panel">
+        <dl class="datos">
+            <dt>Teléfono</dt><dd class="num" th:text="${cliente.telefono}">tel</dd>
+            <dt>Correo</dt><dd th:text="${cliente.correo} ?: 'Sin correo (no tiene acceso al portal)'">correo</dd>
+            <dt>Dirección</dt><dd th:text="${cliente.direccion} ?: 'Sin dirección'">dirección</dd>
+            <dt>WhatsApp</dt><dd th:text="${cliente.aceptaWhatsapp} ? 'Acepta avisos de citas' : 'No acepta avisos'">Sí</dd>
+        </dl>
+    </div>
+
+    <section class="seccion" aria-labelledby="t-mascotas">
+        <div class="encabezado">
+            <h2 id="t-mascotas">Mascotas</h2>
+            <a class="btn btn-primario" th:if="${yo.es('RECEPCIONISTA') and cliente.activo}" th:href="@{/clientes/{id}/mascotas/nueva(id=${cliente.id})}">Agregar mascota</a>
+        </div>
+        <div class="vacio" th:if="${#lists.isEmpty(cliente.mascotas)}">
+            <p><strong>Este cliente aún no tiene mascotas.</strong></p>
+            <p class="apagado">Agrega la primera para poder agendarle citas.</p>
+        </div>
+        <ul class="mascotas" th:unless="${#lists.isEmpty(cliente.mascotas)}">
+            <li class="mascota" th:each="m : ${cliente.mascotas}">
+                <img class="foto" th:if="${m.tieneFoto}" th:src="@{/mascotas/{id}/foto(id=${m.id})}" th:alt="'Foto de ' + ${m.nombre}">
+                <span class="foto" th:unless="${m.tieneFoto}" aria-hidden="true" th:text="${#strings.substring(m.nombre,0,1)}">M</span>
+                <div>
+                    <p><strong th:text="${m.nombre}">Nombre</strong> <span class="apagado num" th:text="${m.codigo}">MAS-00001</span></p>
+                    <p class="apagado" th:text="${m.especie.texto + (m.raza != null and m.raza != '' ? ', ' + m.raza : '') + ', ' + m.sexo + (m.esterilizado ? ', esterilizado' : '')}">Perro</p>
+                    <p th:unless="${m.activo}"><span class="estado estado-inactivo" th:text="'Baja: ' + ${#temporals.format(m.fechaBaja, 'dd/MM/yyyy')}">Baja</span></p>
+                </div>
+                <div class="grupo" th:if="${yo.es('RECEPCIONISTA')}">
+                    <a class="btn btn-chico btn-primario" th:if="${m.activo and cliente.activo}" th:href="@{/citas/nueva(mascotaId=${m.id})}">Agendar cita</a>
+                    <a class="btn btn-chico" th:href="@{/mascotas/{id}/editar(id=${m.id})}">Editar</a>
+                    <details class="menu" th:if="${m.activo}">
+                        <summary class="btn btn-chico btn-texto-peligro">Dar de baja</summary>
+                        <form class="menu-lista" method="post" th:action="@{/mascotas/{id}/estado(id=${m.id})}"
+                              th:data-confirmar="'¿Dar de baja a ' + ${m.nombre} + '? Ya no aparecerá en agendas ni cobros.'">
+                            <label th:for="'baja-' + ${m.id}">Fecha de baja</label>
+                            <input type="date" name="fechaBaja" th:id="'baja-' + ${m.id}" th:value="${hoy}" th:max="${hoy}">
+                            <p class="ayuda">Por ejemplo, la fecha de fallecimiento.</p>
+                            <button type="submit" class="btn btn-chico btn-peligro">Confirmar baja</button>
+                        </form>
+                    </details>
+                    <form th:unless="${m.activo}" method="post" th:action="@{/mascotas/{id}/estado(id=${m.id})}" class="en-linea">
+                        <button type="submit" class="btn btn-chico">Reactivar</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-citas">
+        <h2 id="t-citas">Próximas citas</h2>
+        <div class="vacio" th:if="${#lists.isEmpty(proximas)}"><p class="apagado">No tiene citas pendientes.</p></div>
+        <div class="tabla-scroll" th:unless="${#lists.isEmpty(proximas)}">
+            <table>
+                <thead><tr><th scope="col">Fecha</th><th scope="col">Mascota</th><th scope="col">Servicio</th><th scope="col">Veterinario</th><th scope="col">Estado</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${proximas}">
+                    <td class="num"><a th:href="@{/citas(fecha=${c.inicio.toLocalDate()})}" th:text="${#temporals.format(c.inicio, 'dd/MM/yyyy HH:mm')}">fecha</a></td>
+                    <td th:text="${c.mascota.nombre}">mascota</td>
+                    <td th:text="${c.servicio.nombre}">servicio</td>
+                    <td th:text="${c.veterinario.nombre + ' ' + c.veterinario.apellidos}">vet</td>
+                    <td><span th:class="'estado estado-' + ${c.estado.css}" th:text="${c.estado.texto}">Pendiente</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-tickets">
+        <h2 id="t-tickets">Últimos tickets</h2>
+        <div class="vacio"><p class="apagado">Los tickets aparecerán aquí cuando esté listo el módulo de Caja.</p></div>
+    </section>
+</main>
+</body>
+</html>

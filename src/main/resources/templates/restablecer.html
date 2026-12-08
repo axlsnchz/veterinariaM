@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Nueva contraseña')}"></head>
+<body class="acceso">
+<main id="contenido" class="tarjeta-acceso">
+    <p class="marca-acceso">Clínica Veterinaria Mascotas</p>
+    <h1>Crea tu contraseña</h1>
+
+    <th:block th:if="${invalido}">
+        <p class="aviso aviso-error" role="alert" th:text="${invalido}">Enlace inválido</p>
+        <a class="btn btn-primario" th:href="@{/recuperar}">Solicitar un enlace nuevo</a>
+    </th:block>
+
+    <form th:unless="${invalido}" th:action="@{/restablecer}" method="post">
+        <input type="hidden" name="token" th:value="${token}">
+        <div class="campo">
+            <label for="clave">Contraseña nueva</label>
+            <div class="clave">
+                <input id="clave" name="clave" type="password" required minlength="8" autocomplete="new-password"
+                       pattern="(?=.*[A-Z])(?=.*\d).{8,}" aria-describedby="ayuda-clave"
+                       th:aria-invalid="${campoError == 'clave'}">
+                <button type="button" class="btn" data-mostrar="clave" aria-pressed="false">Mostrar</button>
+            </div>
+            <p class="ayuda" id="ayuda-clave">Mínimo 8 caracteres, con al menos una mayúscula y un número.</p>
+            <p th:replace="~{fragments :: err('clave')}"></p>
+        </div>
+        <div class="campo">
+            <label for="confirmacion">Repite la contraseña</label>
+            <input id="confirmacion" name="confirmacion" type="password" required autocomplete="new-password"
+                   th:aria-invalid="${campoError == 'confirmacion'}">
+            <p th:replace="~{fragments :: err('confirmacion')}"></p>
+        </div>
+        <button type="submit" class="btn btn-primario">Guardar contraseña</button>
+    </form>
+</main>
+</body>
+</html>

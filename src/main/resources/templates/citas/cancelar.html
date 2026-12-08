@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cancelar cita')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{${volver}}" th:text="${volver == '/portal'} ? 'Mis citas' : 'Agenda'">Agenda</a> / Cancelar</nav>
+    <h1>Cancelar cita</h1>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <div class="panel">
+        <dl class="datos">
+            <dt>Mascota</dt><dd th:text="${cita.mascota.nombre}">Mascota</dd>
+            <dt>Servicio</dt><dd th:text="${cita.servicio.nombre}">Servicio</dd>
+            <dt>Fecha</dt><dd class="num" th:text="${#temporals.format(cita.inicio, 'dd/MM/yyyy HH:mm')}">fecha</dd>
+            <dt>Veterinario</dt><dd th:text="${cita.veterinario.nombre + ' ' + cita.veterinario.apellidos}">Vet</dd>
+        </dl>
+    </div>
+
+    <form th:action="@{${base} + '/' + ${cita.id} + '/cancelar'}" method="post" class="seccion">
+        <div class="campo">
+            <label for="motivo">¿Por qué se cancela?</label>
+            <textarea id="motivo" name="motivo" required maxlength="250" rows="3" placeholder="Ej. la mascota ya se siente mejor"
+                      th:text="${motivo}" th:aria-invalid="${campoError == 'motivo'}"></textarea>
+            <p class="ayuda" id="motivo-contador" aria-live="polite">Hasta 250 caracteres</p>
+            <p th:replace="~{fragments :: err('motivo')}"></p>
+        </div>
+        <p class="apagado">El horario quedará libre y avisaremos por WhatsApp si el cliente lo aceptó.</p>
+        <div class="acciones">
+            <a class="btn" th:href="@{${volver}}">No cancelar</a>
+            <button type="submit" class="btn btn-peligro">Cancelar cita</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pacientes')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <div class="encabezado">
+        <div>
+            <h1>Pacientes</h1>
+            <p class="apagado">Clientes y sus mascotas.</p>
+        </div>
+        <a class="btn btn-primario" th:href="@{/clientes/nuevo}" th:if="${yo.es('RECEPCIONISTA')}">Registrar cliente</a>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="filtros" th:action="@{/clientes}" method="get" role="search">
+        <div class="campo">
+            <label for="q">Buscar cliente o mascota</label>
+            <input id="q" type="search" name="q" th:value="${q}" autofocus
+                   placeholder="Nombre, teléfono o ID de mascota (ej. MAS-00012)">
+        </div>
+        <button type="submit" class="btn">Buscar</button>
+        <a class="btn" th:href="@{/clientes}" th:if="${!#strings.isEmpty(q)}">Ver todos</a>
+    </form>
+
+    <p class="apagado" role="status" th:text="${pagina.totalElements == 1} ? '1 cliente' : ${pagina.totalElements} + ' clientes'">0 clientes</p>
+
+    <div class="vacio" th:if="${pagina.empty}">
+        <p><strong th:text="${#strings.isEmpty(q)} ? 'Aún no hay clientes registrados.' : 'No encontramos a nadie con «' + ${q} + '».'">Sin resultados</strong></p>
+        <p class="apagado" th:unless="${#strings.isEmpty(q)}">Revisa el teléfono o busca por el nombre de la mascota.</p>
+        <a class="btn btn-primario" th:href="@{/clientes/nuevo}" th:if="${yo.es('RECEPCIONISTA')}">Registrar cliente</a>
+    </div>
+
+    <div class="tabla-scroll" th:unless="${pagina.empty}">
+        <table>
+            <thead>
+            <tr><th scope="col">Cliente</th><th scope="col">Teléfono</th><th scope="col">Mascotas</th><th scope="col">Estado</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${pagina.content}" th:classappend="${!c.activo} ? 'tenue'">
+                <td><a th:href="@{/clientes/{id}(id=${c.id})}" th:text="${c.nombreCompleto}">Cliente</a></td>
+                <td class="num" th:text="${c.telefono}">tel</td>
+                <td th:text="${#lists.isEmpty(c.mascotas)} ? 'Sin mascotas' : ${#strings.listJoin(c.mascotas.![nombre], ', ')}">Mascotas</td>
+                <td><span th:class="${c.activo} ? 'estado estado-activo' : 'estado estado-inactivo'" th:text="${c.activo} ? 'Activo' : 'Inactivo'">Activo</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="paginacion" aria-label="Páginas" th:if="${pagina.totalPages > 1}">
+        <a class="btn btn-chico" th:if="${pagina.hasPrevious()}" th:href="@{/clientes(q=${q},pagina=${pagina.number - 1})}">Anterior</a>
+        <span th:unless="${pagina.hasPrevious()}"></span>
+        <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 1</span>
+        <a class="btn btn-chico" th:if="${pagina.hasNext()}" th:href="@{/clientes(q=${q},pagina=${pagina.number + 1})}">Siguiente</a>
+        <span th:unless="${pagina.hasNext()}"></span>
+    </nav>
+</main>
+</body>
+</html>

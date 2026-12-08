@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Algo salió mal')}"></head>
+<body class="acceso">
+<main id="contenido" class="tarjeta-acceso">
+    <h1 th:text="${status == 404} ? 'No encontramos esta página' : 'Algo salió mal'">Algo salió mal</h1>
+    <p class="apagado" th:text="${status == 404} ? 'Revisa la dirección o vuelve al inicio.' : 'No pudimos completar la acción. Intenta de nuevo; si sigue pasando, avisa al administrador.'">Intenta de nuevo.</p>
+    <a class="btn btn-primario" th:href="@{/}">Ir a mi inicio</a>
+</main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${cliente.id == null ? 'Registrar cliente' : 'Editar cliente'})}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/clientes}">Pacientes</a> / <span th:text="${cliente.id == null} ? 'Nuevo cliente' : ${cliente.nombre}">Nuevo</span></nav>
+    <h1 th:text="${cliente.id == null} ? 'Registrar cliente' : 'Editar cliente'">Registrar cliente</h1>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="panel" th:action="@{/clientes/guardar}" method="post">
+        <input type="hidden" name="id" th:value="${cliente.id}">
+        <div class="columnas">
+            <div class="campo">
+                <label for="nombre">Nombre</label>
+                <input id="nombre" name="nombre" type="text" required maxlength="60" th:value="${cliente.nombre}" th:aria-invalid="${campoError == 'nombre'}">
+                <p th:replace="~{fragments :: err('nombre')}"></p>
+            </div>
+            <div class="campo">
+                <label for="apellidos">Apellidos</label>
+                <input id="apellidos" name="apellidos" type="text" required maxlength="80" th:value="${cliente.apellidos}" th:aria-invalid="${campoError == 'apellidos'}">
+                <p th:replace="~{fragments :: err('apellidos')}"></p>
+            </div>
+        </div>
+        <div class="campo">
+            <label for="telefono">Teléfono celular</label>
+            <input id="telefono" name="telefono" type="tel" required inputmode="numeric" pattern="\d{10}" maxlength="10"
+                   placeholder="7771234567" th:value="${cliente.telefono}" th:aria-invalid="${campoError == 'telefono'}" aria-describedby="ayuda-tel">
+            <p class="ayuda" id="ayuda-tel">10 dígitos. Lo usamos para buscarlo y para WhatsApp.</p>
+            <p th:replace="~{fragments :: err('telefono')}"></p>
+        </div>
+        <div class="campo">
+            <label for="correo">Correo <span class="opcional">(opcional)</span></label>
+            <input id="correo" name="correo" type="email" maxlength="120" placeholder="nombre@correo.com"
+                   th:value="${cliente.correo}" th:disabled="${cliente.usuario != null}"
+                   th:aria-invalid="${campoError == 'correo'}" aria-describedby="ayuda-correo">
+            <p class="ayuda" id="ayuda-correo" th:text="${cliente.usuario != null} ? 'Ya tiene acceso al portal con este correo.' : 'Si lo capturas, le enviaremos un enlace para entrar al portal de clientes.'">Ayuda</p>
+            <p th:replace="~{fragments :: err('correo')}"></p>
+        </div>
+        <div class="campo">
+            <label for="direccion">Dirección <span class="opcional">(opcional)</span></label>
+            <textarea id="direccion" name="direccion" maxlength="250" rows="2" th:text="${cliente.direccion}"></textarea>
+        </div>
+        <fieldset>
+            <legend>¿Acepta avisos de sus citas por WhatsApp?</legend>
+            <div class="opciones">
+                <label><input type="radio" name="aceptaWhatsapp" value="true" required th:checked="${cliente.aceptaWhatsapp}"> Sí</label>
+                <label><input type="radio" name="aceptaWhatsapp" value="false" th:checked="${cliente.id != null and !cliente.aceptaWhatsapp}"> No</label>
+            </div>
+            <p class="ayuda">Solo enviamos confirmaciones, cambios y cancelaciones de citas.</p>
+        </fieldset>
+        <div class="acciones">
+            <a class="btn" th:href="${cliente.id == null} ? @{/clientes} : @{/clientes/{id}(id=${cliente.id})}">Cancelar</a>
+            <button type="submit" class="btn btn-primario" th:text="${cliente.id == null} ? 'Registrar cliente' : 'Guardar cambios'">Guardar</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

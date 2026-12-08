@@ -1,0 +1,53 @@
+package mx.edu.utez.veterinariaM.config;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import mx.edu.utez.veterinariaM.model.Rol;
+import mx.edu.utez.veterinariaM.model.SesionUsuario;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+/** Revisa que haya sesión y que el rol pueda entrar a la ruta (RBAC). */
+@Component
+public class AuthInterceptor implements HandlerInterceptor {
+
+    @Override
+    public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) throws Exception {
+        // Sin caché: después de cerrar sesión, el botón Atrás no muestra páginas privadas
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        res.setHeader("Pragma", "no-cache");
+        res.setDateHeader("Expires", 0);
+
+        HttpSession sesion = req.getSession(false);
+        SesionUsuario yo = sesion == null ? null : (SesionUsuario) sesion.getAttribute("yo");
+        if (yo == null) {
+            boolean termino = req.getRequestedSessionId() != null && !req.isRequestedSessionIdValid();
+            res.sendRedirect(req.getContextPath() + "/login" + (termino ? "?expirada" : ""));
+            return false;
+        }
+        String ruta = req.getRequestURI().substring(req.getContextPath().length());
+        if (!permitido(yo.getRol(), ruta, req.getMethod())) {
+            res.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return false;
+        }
+        return true;
+    }
+
+    static boolean permitido(Rol rol, String ruta, String metodo) {
+        if (ruta.equals("/")) return true;
+        if (ruta.startsWith("/usuarios")) return rol == Rol.ADMIN;
+        if (ruta.startsWith("/portal")) return rol == Rol.CLIENTE;
+        if (ruta.startsWith("/clientes") || ruta.startsWith("/mascotas")) {
+            if (rol == Rol.RECEPCIONISTA) return true;
+            // El veterinario solo consulta
+            return rol == Rol.VETERINARIO && metodo.equals("GET") && !ruta.contains("/nuev") && !ruta.contains("/editar");
+        }
+        if (ruta.startsWith("/citas")) {
+            if (rol == Rol.RECEPCIONISTA) return true;
+            // El veterinario ve su agenda y pasa pacientes a consulta / atendida
+            return rol == Rol.VETERINARIO && (ruta.equals("/citas") || ruta.matches("/citas/\\d+/estado"));
+        }
+        return false;
+    }
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Usuarios')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <p class="migas">Configuración</p>
+    <div class="encabezado">
+        <div>
+            <h1>Usuarios del personal</h1>
+            <p class="apagado">Quién entra al sistema y con qué rol.</p>
+        </div>
+        <a class="btn btn-primario" th:href="@{/usuarios/nuevo}">Registrar usuario</a>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="filtros" th:action="@{/usuarios}" method="get" role="search">
+        <div class="campo">
+            <label for="q">Buscar</label>
+            <input id="q" type="search" name="q" th:value="${q}" placeholder="Nombre o correo, ej. Laura">
+        </div>
+        <div class="campo">
+            <label for="rol">Rol</label>
+            <select id="rol" name="rol">
+                <option value="">Todos</option>
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.texto}" th:selected="${r == rol}">Rol</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label for="activo">Estado</label>
+            <select id="activo" name="activo">
+                <option value="">Todos</option>
+                <option value="true" th:selected="${activo == true}">Activos</option>
+                <option value="false" th:selected="${activo == false}">Inactivos</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Buscar</button>
+        <a class="btn" th:href="@{/usuarios}" th:if="${!#strings.isEmpty(q) or rol != null or activo != null}">Limpiar filtros</a>
+    </form>
+
+    <p class="apagado" role="status" th:text="${pagina.totalElements == 1} ? '1 usuario' : ${pagina.totalElements} + ' usuarios'">0 usuarios</p>
+
+    <div class="vacio" th:if="${pagina.empty}">
+        <p><strong>No hay usuarios con esos filtros.</strong></p>
+        <p class="apagado">Prueba con otro nombre o limpia los filtros.</p>
+    </div>
+
+    <div class="tabla-scroll" th:unless="${pagina.empty}">
+        <table>
+            <thead>
+            <tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Rol</th>
+                <th scope="col">Estado</th><th scope="col"><span class="oculto">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${pagina.content}">
+                <td th:text="${u.nombre + ' ' + u.apellidos}">Nombre</td>
+                <td th:text="${u.correo}">correo</td>
+                <td class="num" th:text="${u.telefono}">tel</td>
+                <td th:text="${u.rol.texto}">rol</td>
+                <td><span th:class="${u.activo} ? 'estado estado-activo' : 'estado estado-inactivo'" th:text="${u.activo} ? 'Activo' : 'Inactivo'">Activo</span></td>
+                <td class="acciones-fila">
+                    <a class="btn btn-chico" th:href="@{/usuarios/{id}/editar(id=${u.id})}">Editar</a>
+                    <span class="apagado" th:if="${u.id == yo.id}">Tu cuenta</span>
+                    <form th:unless="${u.id == yo.id}" class="en-linea" method="post" th:action="@{/usuarios/{id}/estado(id=${u.id})}"
+                          th:data-confirmar="${u.activo} ? '¿Deshabilitar a ' + ${u.nombre} + '? Ya no podrá iniciar sesión.' : '¿Habilitar a ' + ${u.nombre} + '?'">
+                        <button type="submit" th:class="${u.activo} ? 'btn btn-chico btn-texto-peligro' : 'btn btn-chico'"
+                                th:text="${u.activo} ? 'Deshabilitar' : 'Habilitar'">Deshabilitar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="paginacion" aria-label="Páginas" th:if="${pagina.totalPages > 1}">
+        <a class="btn btn-chico" th:if="${pagina.hasPrevious()}" th:href="@{/usuarios(q=${q},rol=${rol},activo=${activo},pagina=${pagina.number - 1})}">Anterior</a>
+        <span th:unless="${pagina.hasPrevious()}"></span>
+        <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 1</span>
+        <a class="btn btn-chico" th:if="${pagina.hasNext()}" th:href="@{/usuarios(q=${q},rol=${rol},activo=${activo},pagina=${pagina.number + 1})}">Siguiente</a>
+        <span th:unless="${pagina.hasNext()}"></span>
+    </nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | Clínica Veterinaria Mascotas'">Clínica Veterinaria Mascotas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<!-- Barra superior: menú según el rol (secciones del card sorting) -->
+<header th:fragment="nav" class="barra">
+    <a href="#contenido" class="saltar">Saltar al contenido</a>
+    <div class="barra-interior">
+        <a th:href="@{/}" class="marca">Veterinaria Mascotas</a>
+        <nav aria-label="Principal" th:if="${yo != null}">
+            <ul>
+                <li th:if="${yo.es('RECEPCIONISTA') or yo.es('VETERINARIO')}">
+                    <a th:href="@{/clientes}" th:aria-current="${#strings.startsWith(ruta,'/clientes') or #strings.startsWith(ruta,'/mascotas')} ? 'page'">Pacientes</a></li>
+                <li th:if="${yo.es('RECEPCIONISTA') or yo.es('VETERINARIO')}">
+                    <a th:href="@{/citas}" th:aria-current="${#strings.startsWith(ruta,'/citas')} ? 'page'">Agenda y consultas</a></li>
+                <li th:if="${yo.es('ADMIN')}">
+                    <a th:href="@{/usuarios}" th:aria-current="${#strings.startsWith(ruta,'/usuarios')} ? 'page'">Configuración</a></li>
+                <li th:if="${yo.es('CLIENTE')}">
+                    <a th:href="@{/portal}" th:aria-current="${#strings.startsWith(ruta,'/portal')} ? 'page'">Mis citas</a></li>
+            </ul>
+        </nav>
+        <div class="usuario" th:if="${yo != null}">
+            <span><strong th:text="${yo.nombre}">Nombre</strong> <span th:text="'(' + ${yo.rol.texto} + ')'">(Rol)</span></span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-chico btn-salir">Cerrar sesión</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- Mensajes generales (los de un campo se muestran junto al campo) -->
+<div th:fragment="avisos">
+    <p class="aviso aviso-ok" role="status" th:if="${ok}" th:text="${ok}">Listo</p>
+    <p class="aviso aviso-error" role="alert" th:if="${error != null and campoError == null}" th:text="${error}">Error</p>
+</div>
+
+<!-- Error junto a un campo -->
+<p th:fragment="err(c)" class="error-campo" th:id="'error-' + ${c}" th:if="${campoError == c}" th:text="${error}">Error</p>
+
+<!-- Botón que cambia el estado de una cita en la agenda -->
+<form th:fragment="estadoBtn(c, estado, texto, clase)" th:action="@{/citas/{id}/estado(id=${c.id})}" method="post" class="en-linea">
+    <input type="hidden" name="estado" th:value="${estado}">
+    <input type="hidden" name="fecha" th:value="${fecha}">
+    <input type="hidden" name="vista" th:value="${vista}">
+    <button type="submit" th:class="'btn btn-chico ' + ${clase}" th:text="${texto}">Acción</button>
+</form>
+
+</body>
+</html>
