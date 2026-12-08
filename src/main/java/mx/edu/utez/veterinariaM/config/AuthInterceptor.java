@@ -67,6 +67,28 @@ public class AuthInterceptor implements HandlerInterceptor {
             // Consultas, recetas (incluido PDF) y vacunas: solo VETERINARIO
             return rol == Rol.VETERINARIO;
         }
+        if (ruta.startsWith("/caja")) {
+            if (rol != Rol.RECEPCIONISTA && rol != Rol.ADMIN) return false;
+            // Cancelar ticket y ver cortes históricos: solo ADMIN
+            if (ruta.matches("/caja/tickets/\\d+/cancelar")) return rol == Rol.ADMIN;
+            if (ruta.equals("/caja/cortes")) return rol == Rol.ADMIN;
+            // Cobrar y registrar corte del día: solo RECEPCIONISTA
+            if (ruta.startsWith("/caja/cobrar") || ruta.equals("/caja/corte")) return rol == Rol.RECEPCIONISTA;
+            // Resumen/ventas, ver ticket, PDF de ticket y PDF de corte: RECEPCIONISTA y ADMIN
+            return metodo.equals("GET");
+        }
+        if (ruta.startsWith("/recordatorios")) {
+            // 7.2 Seguimiento telefónico: solo RECEPCIONISTA
+            if (ruta.equals("/recordatorios/seguimiento") || ruta.matches("/recordatorios/\\d+/llamada")) {
+                return rol == Rol.RECEPCIONISTA;
+            }
+            // 7.1 Panel de recordatorios, ejecución manual y simulación: solo ADMIN
+            return rol == Rol.ADMIN;
+        }
+        if (ruta.startsWith("/reportes")) {
+            // Módulo 8: Reportes de ventas y citas: solo ADMIN
+            return rol == Rol.ADMIN;
+        }
         return false;
     }
 }

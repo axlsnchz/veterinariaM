@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cortes históricos')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/caja}">Caja</a> / Cortes históricos</nav>
+    <h1>Cortes de caja históricos</h1>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <div class="vacio" th:if="${pagina.empty}">
+        <p><strong>Aún no hay cortes de caja registrados.</strong></p>
+    </div>
+
+    <div class="tabla-scroll" th:unless="${pagina.empty}">
+        <table>
+            <thead>
+            <tr><th scope="col">Folio</th><th scope="col">Fecha</th><th scope="col">Responsable</th><th scope="col">Esperado</th><th scope="col">Contado</th><th scope="col">Diferencia</th><th scope="col">Total ventas</th><th scope="col"><span class="oculto">PDF</span></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${pagina.content}">
+                <td class="num"><strong th:text="${c.folio}">COR-00001</strong></td>
+                <td class="num" th:text="${#temporals.format(c.creadoEn, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                <td th:text="${c.creadoPor.nombre + ' ' + c.creadoPor.apellidos}">Usuario</td>
+                <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.efectivoEsperado, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.efectivoContado, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.diferencia, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.totalVentas, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                <td class="acciones-fila">
+                    <a class="btn btn-chico" th:href="@{/caja/cortes/{id}/pdf(id=${c.id})}" target="_blank">PDF</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="paginacion" aria-label="Páginas" th:if="${pagina.totalPages > 1}">
+        <a class="btn btn-chico" th:if="${pagina.hasPrevious()}" th:href="@{/caja/cortes(pagina=${pagina.number - 1})}">Anterior</a>
+        <span th:unless="${pagina.hasPrevious()}"></span>
+        <span th:text="'Página ' + ${pagina.number + 1} + ' de ' + ${pagina.totalPages}">Página 1 de 1</span>
+        <a class="btn btn-chico" th:if="${pagina.hasNext()}" th:href="@{/caja/cortes(pagina=${pagina.number + 1})}">Siguiente</a>
+        <span th:unless="${pagina.hasNext()}"></span>
+    </nav>
+</main>
+</body>
+</html>

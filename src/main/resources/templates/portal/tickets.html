@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Mis tickets')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <div class="encabezado">
+        <div>
+            <h1>Mis tickets</h1>
+            <p class="apagado">Comprobantes de tus consultas y compras en la clínica.</p>
+        </div>
+        <a class="btn" th:href="@{/portal}">Volver</a>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(tickets)}">
+        <p><strong>Aún no tienes tickets registrados.</strong></p>
+    </div>
+
+    <div class="tabla-scroll" th:unless="${#lists.isEmpty(tickets)}">
+        <table>
+            <thead><tr><th scope="col">Folio</th><th scope="col">Fecha</th><th scope="col">Total</th><th scope="col">Estado</th><th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${tickets}">
+                <td class="num"><strong th:text="${t.folio}">TKT-00001</strong></td>
+                <td class="num" th:text="${#temporals.format(t.creadoEn, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                <td class="num" th:text="'$' + ${#numbers.formatDecimal(t.total, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                <td><span th:class="${t.estado.name() == 'PAGADO'} ? 'estado estado-activo' : 'estado estado-cancelada'" th:text="${t.estado.texto}">Pagado</span></td>
+                <td class="acciones-fila">
+                    <a class="btn btn-chico" th:href="@{/portal/tickets/{id}(id=${t.id})}">Ver</a>
+                    <a class="btn btn-chico btn-primario" th:href="@{/portal/tickets/{id}/pdf(id=${t.id})}" target="_blank">PDF</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

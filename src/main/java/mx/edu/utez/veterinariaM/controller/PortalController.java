@@ -2,13 +2,17 @@ package mx.edu.utez.veterinariaM.controller;
 
 import lombok.RequiredArgsConstructor;
 import mx.edu.utez.veterinariaM.model.*;
-import mx.edu.utez.veterinariaM.service.CitaService;
-import mx.edu.utez.veterinariaM.service.ClienteService;
-import mx.edu.utez.veterinariaM.service.ReglaException;
-import mx.edu.utez.veterinariaM.service.UsuarioService;
+import mx.edu.utez.veterinariaM.repository.ConsultaRepository;
+import mx.edu.utez.veterinariaM.repository.MascotaRepository;
+import mx.edu.utez.veterinariaM.repository.TicketRepository;
+import mx.edu.utez.veterinariaM.repository.VacunacionRepository;
+import mx.edu.utez.veterinariaM.service.*;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
@@ -23,6 +27,12 @@ public class PortalController {
     private final ClienteService clientes;
     private final CitaService citas;
     private final UsuarioService usuarios;
+    private final MascotaRepository mascotas;
+    private final ConsultaRepository consultas;
+    private final VacunacionRepository vacunaciones;
+    private final RecetaService recetas;
+    private final TicketRepository tickets;
+    private final CajaService caja;
 
     @GetMapping
     public String inicio(@SessionAttribute("yo") SesionUsuario yo, Model model) {
@@ -94,6 +104,69 @@ public class PortalController {
             model.addAttribute("campoError", e.getCampo());
             return "citas/cancelar";
         }
+    }
+
+    // ---------- Expediente y cartilla de su mascota (sin notas internas ni de corrección) ----------
+
+    @GetMapping("/mascotas/{mascotaId}")
+    public String expedienteMascota(@PathVariable Long mascotaId, @SessionAttribute("yo") SesionUsuario yo, Model model) {
+        Cliente c = clientes.porUsuario(yo.getId());
+        Mascota m = mascotas.findById(mascotaId)
+                .filter(x -> x.getCliente().getId().equals(c.getId()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
+        model.addAttribute("mascota", m);
+        model.addAttribute("vacunaciones", vacunaciones.findByMascotaIdOrderByFechaAplicacionDescIdDesc(m.getId()));
+        model.addAttribute("consultas", consultas.findByMascotaIdOrderByFechaDescIdDesc(m.getId(), PageRequest.of(0, 20)).getContent());
+        return "portal/mascota";
+    }
+
+    // ---------- Descarga de PDF de receta (validando propiedad) ----------
+
+    @GetMapping("/recetas/{id}/pdf")
+    public ResponseEntity<byte[]> recetaPdf(@PathVariable Long id, @SessionAttribute("yo") SesionUsuario yo) {
+        Cliente c = clientes.porUsuario(yo.getId());
+        Receta r = recetas.obtener(id);
+        if (!r.getConsulta().getMascota().getCliente().getId().equals(c.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(ContentDisposition.inline().filename(r.getFolio() + ".pdf").build());
+        return ResponseEntity.ok().headers(headers).body(recetas.generarPdf(id));
+    }
+
+    // ---------- Tickets del cliente (lista, detalle y PDF, validando propiedad) ----------
+
+    @GetMapping("/tickets")
+    public String misTickets(@SessionAttribute("yo") SesionUsuario yo, Model model) {
+        Cliente c = clientes.porUsuario(yo.getId());
+        model.addAttribute("tickets", tickets.findByClienteIdOrderByCreadoEnDescIdDesc(c.getId()));
+        return "portal/tickets";
+    }
+
+    @GetMapping("/tickets/{id}")
+    public String verTicket(@PathVariable Long id, @SessionAttribute("yo") SesionUsuario yo, Model model) {
+        Ticket t = ticketDelCliente(id, yo.getId());
+        model.addAttribute("t", t);
+        return "portal/ticket";
+    }
+
+    @GetMapping("/tickets/{id}/pdf")
+    public ResponseEntity<byte[]> ticketPdf(@PathVariable Long id, @SessionAttribute("yo") SesionUsuario yo) {
+        Ticket t = ticketDelCliente(id, yo.getId());
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(ContentDisposition.inline().filename(t.getFolio() + ".pdf").build());
+        return ResponseEntity.ok().headers(headers).body(caja.generarPdfTicket(t.getId()));
+    }
+
+    private Ticket ticketDelCliente(Long ticketId, Long usuarioId) {
+        Cliente c = clientes.porUsuario(usuarioId);
+        Ticket t = caja.obtenerTicket(ticketId);
+        if (t.getCliente() == null || !t.getCliente().getId().equals(c.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        return t;
     }
 
     private List<Mascota> mascotasDe(Cliente c) {

@@ -204,6 +204,15 @@ public class ProductoService {
         return new ResultadoSalida(p, p.getExistencia(), p.isBajoStock());
     }
 
+    /** Devuelve existencia al cancelar un ticket pagado (movimiento ENTRADA con motivo). */
+    public void devolverPorCancelacion(Long productoId, int cantidad, Long usuarioId, String motivo) {
+        if (cantidad <= 0) return;
+        Producto p = productos.bloquear(productoId).orElseThrow(() -> new ReglaException("El producto no existe."));
+        p.setExistencia(p.getExistencia() + cantidad);
+        productos.save(p);
+        guardarMovimiento(p, TipoMovimiento.ENTRADA, cantidad, null, null, motivo, usuarioId);
+    }
+
     // ---------- Utilidades ----------
 
     private MovimientoInventario guardarMovimiento(Producto p, TipoMovimiento tipo, int cantidad, String lote,

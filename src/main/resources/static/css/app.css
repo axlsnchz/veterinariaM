@@ -180,5 +180,6 @@ tr.fila-amarilla td:first-child { box-shadow: inset 4px 0 0 var(--aviso); }
 .grafica-texto { font-size: 12px; fill: var(--apagado); }
 .grafica-linea { fill: none; stroke: var(--primario); stroke-width: 2.5; }
 .grafica-punto { fill: var(--primario); stroke: #fff; stroke-width: 2; }
+.grafica-barra { fill: var(--primario); }
 .renglon-receta { border: 1px solid var(--linea); border-radius: var(--radio); padding: 1rem; margin: 0 0 1rem; }
 .renglon-receta legend { font-weight: 700; padding: 0 .5rem; color: var(--primario); }

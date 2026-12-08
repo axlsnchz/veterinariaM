@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Expediente de ' + ${mascota.nombre})}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/portal}">Mis citas</a> / <span th:text="${mascota.nombre}">Mascota</span></nav>
+    <div class="encabezado">
+        <div>
+            <h1 th:text="${mascota.nombre}">Mascota</h1>
+            <p class="apagado" th:text="${mascota.especie.texto} + (${!#strings.isEmpty(mascota.raza)} ? ' · ' + ${mascota.raza} : '') + ' · ID ' + ${mascota.codigo}">Datos</p>
+        </div>
+        <a class="btn" th:href="@{/portal}">Volver</a>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <section class="panel" aria-labelledby="t-cartilla">
+        <h2 id="t-cartilla">Cartilla de vacunación</h2>
+        <p class="apagado" th:if="${#lists.isEmpty(vacunaciones)}">Aún no hay vacunas ni desparasitaciones registradas.</p>
+        <div class="tabla-scroll" th:unless="${#lists.isEmpty(vacunaciones)}">
+            <table>
+                <thead><tr><th scope="col">Producto</th><th scope="col">Aplicación</th><th scope="col">Próxima dosis</th><th scope="col">Estado</th></tr></thead>
+                <tbody>
+                <tr th:each="v : ${vacunaciones}" th:classappend="${v.vencida} ? 'fila-roja' : (${v.proxima} ? 'fila-amarilla' : '')">
+                    <td th:text="${v.nombreProducto}">Vacuna</td>
+                    <td class="num" th:text="${#temporals.format(v.fechaAplicacion, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td class="num" th:text="${v.proximaDosis != null} ? ${#temporals.format(v.proximaDosis, 'dd/MM/yyyy')} : '—'">—</td>
+                    <td>
+                        <span class="alerta alerta-roja" th:if="${v.vencida}">Vencida</span>
+                        <span class="alerta alerta-amarilla" th:if="${v.proxima}">Próxima</span>
+                        <span class="estado estado-activo" th:if="${v.proximaDosis != null and !v.vencida and !v.proxima}">Al corriente</span>
+                        <span class="apagado" th:if="${v.proximaDosis == null}">Sin refuerzo</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-hist">
+        <h2 id="t-hist">Historial de consultas</h2>
+        <p class="apagado" th:if="${#lists.isEmpty(consultas)}">Aún no hay consultas registradas para esta mascota.</p>
+        <div class="panel seccion" th:each="c : ${consultas}">
+            <p><strong th:text="${#temporals.format(c.fecha, 'dd/MM/yyyy HH:mm')}">fecha</strong> ·
+                <span class="apagado" th:text="'Atendió: ' + ${c.veterinario.nombre + ' ' + c.veterinario.apellidos}">Vet</span></p>
+            <dl class="datos">
+                <dt>Peso / Temperatura</dt><dd class="num" th:text="${c.peso} + ' kg · ' + ${c.temperatura} + ' °C'">10 kg</dd>
+                <dt>Motivo</dt><dd th:text="${c.motivo}">Motivo</dd>
+                <dt>Diagnóstico</dt><dd th:text="${c.diagnostico}">Diagnóstico</dd>
+                <dt>Tratamiento</dt><dd th:text="${c.tratamiento}">Tratamiento</dd>
+            </dl>
+            <div class="grupo seccion" th:unless="${#lists.isEmpty(c.recetas)}">
+                <a class="btn btn-chico btn-primario" th:each="r : ${c.recetas}"
+                   th:href="@{/portal/recetas/{id}/pdf(id=${r.id})}" target="_blank"
+                   th:text="'Descargar receta ' + ${r.folio} + ' (PDF)'">Receta PDF</a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

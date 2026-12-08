@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ticket ' + ${t.folio})}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/caja}">Caja</a> / <span th:text="${t.folio}">TKT-00001</span></nav>
+    <div class="encabezado">
+        <div>
+            <h1 th:text="'Ticket ' + ${t.folio}">Ticket</h1>
+            <p class="apagado" th:text="${#temporals.format(t.creadoEn, 'dd/MM/yyyy HH:mm')} + ' · Cobró: ' + ${t.creadoPor.nombre + ' ' + t.creadoPor.apellidos}">Fecha</p>
+        </div>
+        <div class="grupo">
+            <button type="button" class="btn" onclick="window.print()">Imprimir</button>
+            <a class="btn btn-primario" th:href="@{/caja/tickets/{id}/pdf(id=${t.id})}" target="_blank">Descargar PDF</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <p class="aviso aviso-error" role="alert" th:if="${alertaStock}" th:text="${alertaStock}">Alerta stock</p>
+    <p class="aviso aviso-error" role="alert" th:if="${t.estado.name() == 'CANCELADO'}">
+        <strong>Ticket cancelado</strong> el <span th:text="${#temporals.format(t.canceladoEn, 'dd/MM/yyyy HH:mm')}">fecha</span>
+        por <span th:text="${t.canceladoPor.nombre + ' ' + t.canceladoPor.apellidos}">Admin</span>.
+        Motivo: <span th:text="${t.motivoCancelacion}">Motivo</span>
+    </p>
+
+    <section class="panel">
+        <p><strong>Clínica Veterinaria Mascotas</strong></p>
+        <p th:text="${t.cliente != null} ? 'Cliente: ' + ${t.cliente.nombreCompleto} : 'Venta de mostrador'">Cliente</p>
+        <div class="tabla-scroll seccion">
+            <table>
+                <thead><tr><th scope="col">Concepto</th><th scope="col">Cant.</th><th scope="col">Precio</th><th scope="col">IVA</th><th scope="col">Subtotal</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${t.renglones}">
+                    <td th:text="${r.descripcion}">Concepto</td>
+                    <td class="num" th:text="${r.cantidad}">1</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(r.precioUnitario, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td th:text="${r.aplicaIva} ? 'Sí' : 'No'">Sí</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(r.subtotal, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <dl class="datos seccion">
+            <dt>Subtotal</dt><dd class="num" th:text="'$' + ${#numbers.formatDecimal(t.subtotal, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+            <dt th:if="${t.descuentoMonto.signum() > 0}" th:text="'Descuento (' + ${t.descuentoPorcentaje} + '%)'">Descuento</dt>
+            <dd class="num" th:if="${t.descuentoMonto.signum() > 0}" th:text="'-$' + ${#numbers.formatDecimal(t.descuentoMonto, 1, 'COMMA', 2, 'POINT')}">-$0.00</dd>
+            <dt>IVA (16%)</dt><dd class="num" th:text="'$' + ${#numbers.formatDecimal(t.iva, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+            <dt>Total</dt><dd class="num"><strong th:text="'$' + ${#numbers.formatDecimal(t.total, 1, 'COMMA', 2, 'POINT')}">$0.00</strong></dd>
+            <dt>Método de pago</dt><dd th:text="${t.metodoPago.texto}">Efectivo</dd>
+            <dt th:if="${t.metodoPago.name() == 'EFECTIVO'}">Recibido / Cambio</dt>
+            <dd class="num" th:if="${t.metodoPago.name() == 'EFECTIVO'}"
+                th:text="'$' + ${#numbers.formatDecimal(t.montoRecibido, 1, 'COMMA', 2, 'POINT')} + ' / Cambio: $' + ${#numbers.formatDecimal(t.cambio, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+            <dt th:if="${t.metodoPago.name() != 'EFECTIVO'}">Referencia</dt>
+            <dd th:if="${t.metodoPago.name() != 'EFECTIVO'}" th:text="${t.referenciaPago}">REF</dd>
+        </dl>
+    </section>
+
+    <!-- Cancelación de ticket: solo ADMIN y solo si está PAGADO -->
+    <form class="panel seccion" th:if="${yo.es('ADMIN') and t.estado.name() == 'PAGADO'}"
+          th:action="@{/caja/tickets/{id}/cancelar(id=${t.id})}" method="post"
+          th:data-confirmar="'¿Cancelar el ticket ' + ${t.folio} + '? Esta acción no se deshace y regresará los productos vendidos al inventario.'">
+        <h2>Cancelar ticket</h2>
+        <div class="campo">
+            <label for="motivo">Motivo de cancelación</label>
+            <textarea id="motivo" name="motivo" required minlength="5" maxlength="250" rows="2" placeholder="Ej. Error en el cobro"></textarea>
+        </div>
+        <div class="acciones">
+            <button type="submit" class="btn btn-peligro">Cancelar ticket</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

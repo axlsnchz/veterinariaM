@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Seguimiento de recordatorios')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <p class="migas">Agenda y consultas / Seguimiento</p>
+    <h1>Seguimiento de recordatorios</h1>
+    <p class="apagado">Envíos fallidos o citas sin confirmar después de 4 horas del envío. Registra el resultado de la llamada.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(pendientes)}">
+        <p><strong>No hay recordatorios pendientes de seguimiento.</strong></p>
+    </div>
+
+    <div class="tabla-scroll" th:unless="${#lists.isEmpty(pendientes)}">
+        <table>
+            <thead>
+            <tr><th scope="col">Cliente y teléfono</th><th scope="col">Motivo</th><th scope="col">Enviado</th><th scope="col">Estado</th><th scope="col">Registrar llamada</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${pendientes}">
+                <td>
+                    <strong th:text="${r.cliente.nombreCompleto}">Cliente</strong><br>
+                    <span class="num" th:text="${r.cliente.telefono}">tel</span>
+                </td>
+                <td>
+                    <span th:text="${r.tipo.texto}">Tipo</span><br>
+                    <span class="apagado" th:if="${r.cita != null}" th:text="${r.cita.mascota.nombre + ' · ' + #temporals.format(r.cita.inicio, 'dd/MM HH:mm')}">Cita</span>
+                    <span class="apagado" th:if="${r.vacunacion != null}" th:text="${r.vacunacion.mascota.nombre + ' · ' + r.vacunacion.nombreProducto}">Vacuna</span>
+                </td>
+                <td class="num" th:text="${#temporals.format(r.fechaEnvio, 'dd/MM HH:mm')}">fecha</td>
+                <td>
+                    <span th:class="${r.estado.name() == 'FALLIDO'} ? 'estado estado-cancelada' : 'estado estado-en-espera'" th:text="${r.estado.texto}">Fallido</span>
+                    <br th:if="${r.resultadoLlamada != null}"><span class="apagado" th:if="${r.resultadoLlamada != null}" th:text="'Último: ' + ${r.resultadoLlamada.texto}">No contestó</span>
+                </td>
+                <td>
+                    <form class="grupo" th:action="@{/recordatorios/{id}/llamada(id=${r.id})}" method="post">
+                        <select name="resultado" required aria-label="Resultado de la llamada">
+                            <option value="">Resultado…</option>
+                            <option th:each="res : ${resultados}" th:value="${res}" th:text="${res.texto}">Confirmó</option>
+                        </select>
+                        <input type="text" name="nota" maxlength="250" placeholder="Nota (opcional)" aria-label="Nota">
+                        <button type="submit" class="btn btn-chico btn-primario">Guardar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

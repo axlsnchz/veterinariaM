@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ticket ' + ${t.folio})}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/portal/tickets}">Mis tickets</a> / <span th:text="${t.folio}">TKT-00001</span></nav>
+    <div class="encabezado">
+        <div>
+            <h1 th:text="'Ticket ' + ${t.folio}">Ticket</h1>
+            <p class="apagado" th:text="${#temporals.format(t.creadoEn, 'dd/MM/yyyy HH:mm')} + ' · ' + ${t.estado.texto}">Fecha</p>
+        </div>
+        <a class="btn btn-primario" th:href="@{/portal/tickets/{id}/pdf(id=${t.id})}" target="_blank">Descargar PDF</a>
+    </div>
+
+    <section class="panel">
+        <div class="tabla-scroll">
+            <table>
+                <thead><tr><th scope="col">Concepto</th><th scope="col">Cant.</th><th scope="col">Precio</th><th scope="col">Subtotal</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${t.renglones}">
+                    <td th:text="${r.descripcion}">Concepto</td>
+                    <td class="num" th:text="${r.cantidad}">1</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(r.precioUnitario, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(r.subtotal, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <dl class="datos seccion">
+            <dt>Subtotal</dt><dd class="num" th:text="'$' + ${#numbers.formatDecimal(t.subtotal, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+            <dt th:if="${t.descuentoMonto.signum() > 0}" th:text="'Descuento (' + ${t.descuentoPorcentaje} + '%)'">Descuento</dt>
+            <dd class="num" th:if="${t.descuentoMonto.signum() > 0}" th:text="'-$' + ${#numbers.formatDecimal(t.descuentoMonto, 1, 'COMMA', 2, 'POINT')}">-$0.00</dd>
+            <dt>IVA (16%)</dt><dd class="num" th:text="'$' + ${#numbers.formatDecimal(t.iva, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+            <dt>Total</dt><dd class="num"><strong th:text="'$' + ${#numbers.formatDecimal(t.total, 1, 'COMMA', 2, 'POINT')}">$0.00</strong></dd>
+            <dt>Método de pago</dt><dd th:text="${t.metodoPago.texto}">Efectivo</dd>
+        </dl>
+    </section>
+</main>
+</body>
+</html>

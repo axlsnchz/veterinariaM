@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Reporte de ventas')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <p class="migas">Reportes</p>
+    <nav class="subnav" aria-label="Reportes">
+        <a th:href="@{/reportes/ventas}" aria-current="page">Ventas</a>
+        <a th:href="@{/reportes/citas}">Citas</a>
+    </nav>
+    <div class="encabezado">
+        <div>
+            <h1>Reporte de ventas</h1>
+            <p class="apagado">Excluye tickets cancelados. Rango máximo de 12 meses.</p>
+        </div>
+        <div class="grupo" th:if="${rep != null}">
+            <a class="btn" th:href="@{/reportes/ventas/pdf(desde=${desde},hasta=${hasta})}" target="_blank">Exportar PDF</a>
+            <a class="btn btn-primario" th:href="@{/reportes/ventas/excel(desde=${desde},hasta=${hasta})}">Exportar Excel</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="filtros" th:action="@{/reportes/ventas}" method="get" role="search">
+        <div class="campo">
+            <label for="desde">Desde</label>
+            <input id="desde" type="date" name="desde" required th:value="${desde}">
+        </div>
+        <div class="campo">
+            <label for="hasta">Hasta</label>
+            <input id="hasta" type="date" name="hasta" required th:value="${hasta}">
+        </div>
+        <button type="submit" class="btn">Consultar</button>
+    </form>
+
+    <th:block th:if="${rep != null}">
+        <section class="panel">
+            <h2>Resumen por método de pago</h2>
+            <dl class="datos">
+                <dt>Tickets pagados</dt><dd class="num" th:text="${rep.cantidadTickets}">0</dd>
+                <dt>Efectivo</dt><dd class="num" th:text="'$' + ${#numbers.formatDecimal(rep.totalEfectivo, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+                <dt>Transferencia</dt><dd class="num" th:text="'$' + ${#numbers.formatDecimal(rep.totalTransferencia, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+                <dt>Tarjeta</dt><dd class="num" th:text="'$' + ${#numbers.formatDecimal(rep.totalTarjeta, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+                <dt>Total ventas</dt><dd class="num"><strong th:text="'$' + ${#numbers.formatDecimal(rep.totalVentas, 1, 'COMMA', 2, 'POINT')}">$0.00</strong></dd>
+            </dl>
+        </section>
+
+        <!-- Gráfica SVG inline de ventas por día -->
+        <section class="seccion" aria-labelledby="t-graf">
+            <h2 id="t-graf">Ventas por día</h2>
+            <p class="apagado" th:if="${rep.grafica.vacia}">No hubo ventas pagadas en este periodo.</p>
+            <div class="panel grafica-caja" th:unless="${rep.grafica.vacia}">
+                <svg class="grafica-svg" role="img" th:attr="viewBox='0 0 ' + ${rep.grafica.ancho} + ' ' + ${rep.grafica.alto}, aria-label=${rep.grafica.descripcion}">
+                    <polyline class="grafica-eje" th:attr="points=${rep.grafica.ejeY}" />
+                    <polyline class="grafica-eje" th:attr="points=${rep.grafica.ejeX}" />
+                    <g th:each="m : ${rep.grafica.marcasY}">
+                        <line class="grafica-guia" x1="64" x2="660" th:attr="y1=${m.y}, y2=${m.y}" />
+                        <text class="grafica-texto" x="56" th:attr="y=${m.y}" text-anchor="end" dominant-baseline="middle" th:text="${m.texto}">$0</text>
+                    </g>
+                    <g th:each="b : ${rep.grafica.barras}">
+                        <rect class="grafica-barra" th:attr="x=${b.x}, y=${b.y}, width=${b.ancho}, height=${b.alto}">
+                            <title th:text="${b.fecha} + ': $' + ${b.monto}"></title>
+                        </rect>
+                    </g>
+                    <text class="grafica-texto" x="64" y="226" text-anchor="start" th:text="${rep.grafica.fechaInicio}">Inicio</text>
+                    <text class="grafica-texto" x="660" y="226" text-anchor="end" th:text="${rep.grafica.fechaFin}">Fin</text>
+                </svg>
+                <p class="ayuda" th:text="${rep.grafica.descripcion}">Resumen</p>
+            </div>
+        </section>
+
+        <div class="columnas seccion">
+            <section class="panel">
+                <h2>Top 5 servicios</h2>
+                <p class="apagado" th:if="${#lists.isEmpty(rep.topServicios)}">Sin servicios vendidos.</p>
+                <ol th:unless="${#lists.isEmpty(rep.topServicios)}">
+                    <li th:each="s : ${rep.topServicios}">
+                        <strong th:text="${s.nombre}">Servicio</strong> —
+                        <span class="num" th:text="${s.cantidad} + ' · $' + ${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                    </li>
+                </ol>
+            </section>
+            <section class="panel">
+                <h2>Top 5 productos</h2>
+                <p class="apagado" th:if="${#lists.isEmpty(rep.topProductos)}">Sin productos vendidos.</p>
+                <ol th:unless="${#lists.isEmpty(rep.topProductos)}">
+                    <li th:each="p : ${rep.topProductos}">
+                        <strong th:text="${p.nombre}">Producto</strong> —
+                        <span class="num" th:text="${p.cantidad} + ' · $' + ${#numbers.formatDecimal(p.total, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                    </li>
+                </ol>
+            </section>
+        </div>
+
+        <section class="seccion" th:unless="${#lists.isEmpty(rep.servicios)}">
+            <h2>Desglose por servicio</h2>
+            <div class="tabla-scroll">
+                <table>
+                    <thead><tr><th scope="col">Servicio</th><th scope="col">Cantidad</th><th scope="col">Subtotal</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${rep.servicios}">
+                        <td th:text="${s.nombre}">Servicio</td>
+                        <td class="num" th:text="${s.cantidad}">1</td>
+                        <td class="num" th:text="'$' + ${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="seccion" th:unless="${#lists.isEmpty(rep.productos)}">
+            <h2>Desglose por producto</h2>
+            <div class="tabla-scroll">
+                <table>
+                    <thead><tr><th scope="col">Producto</th><th scope="col">Cantidad</th><th scope="col">Subtotal</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${rep.productos}">
+                        <td th:text="${p.nombre}">Producto</td>
+                        <td class="num" th:text="${p.cantidad}">1</td>
+                        <td class="num" th:text="'$' + ${#numbers.formatDecimal(p.total, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </th:block>
+</main>
+</body>
+</html>

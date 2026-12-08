@@ -41,7 +41,11 @@
         <h2 id="t-mascotas">Mis mascotas</h2>
         <p class="apagado" th:if="${#lists.isEmpty(mascotas)}">Aún no hay mascotas registradas. Pide en Recepción que las den de alta.</p>
         <ul th:unless="${#lists.isEmpty(mascotas)}">
-            <li th:each="m : ${mascotas}"><strong th:text="${m.nombre}">Mascota</strong> <span class="apagado" th:text="${m.especie.texto} + ', ID ' + ${m.codigo}">Perro</span></li>
+            <li th:each="m : ${mascotas}">
+                <strong th:text="${m.nombre}">Mascota</strong>
+                <span class="apagado" th:text="${m.especie.texto} + ', ID ' + ${m.codigo}">Perro</span>
+                <a class="btn btn-chico" th:href="@{/portal/mascotas/{id}(id=${m.id})}">Expediente y cartilla</a>
+            </li>
         </ul>
     </section>
 

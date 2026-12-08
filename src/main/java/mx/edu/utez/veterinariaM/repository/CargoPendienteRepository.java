@@ -10,5 +10,9 @@ public interface CargoPendienteRepository extends JpaRepository<CargoPendiente, 
 
     List<CargoPendiente> findByCitaIdOrderById(Long citaId);
 
+    List<CargoPendiente> findByCitaIdAndEstadoOrderById(Long citaId, EstadoCargo estado);
+
+    List<CargoPendiente> findByEstadoOrderByCreadoEnDescIdDesc(EstadoCargo estado);
+
     boolean existsByCitaIdAndEstado(Long citaId, EstadoCargo estado);
 }

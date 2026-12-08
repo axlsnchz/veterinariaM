@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Reporte de citas')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <p class="migas">Reportes</p>
+    <nav class="subnav" aria-label="Reportes">
+        <a th:href="@{/reportes/ventas}">Ventas</a>
+        <a th:href="@{/reportes/citas}" aria-current="page">Citas</a>
+    </nav>
+    <h1>Reporte de citas</h1>
+    <p class="apagado">Citas atendidas, canceladas, no asistidas y porcentaje de inasistencia (sin contar pendientes ni confirmadas futuras).</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <form class="filtros" th:action="@{/reportes/citas}" method="get" role="search">
+        <div class="campo">
+            <label for="desde">Desde</label>
+            <input id="desde" type="date" name="desde" required th:value="${desde}">
+        </div>
+        <div class="campo">
+            <label for="hasta">Hasta</label>
+            <input id="hasta" type="date" name="hasta" required th:value="${hasta}">
+        </div>
+        <div class="campo">
+            <label for="vetId">Veterinario</label>
+            <select id="vetId" name="vetId">
+                <option value="">Todos</option>
+                <option th:each="v : ${veterinarios}" th:value="${v.id}" th:text="${v.nombre + ' ' + v.apellidos}" th:selected="${v.id == vetId}">Vet</option>
+            </select>
+        </div>
+        <button type="submit" class="btn">Consultar</button>
+    </form>
+
+    <section class="panel" th:if="${rep != null}">
+        <h2>Resultados del periodo</h2>
+        <dl class="datos">
+            <dt>Total de citas en el periodo</dt><dd class="num" th:text="${rep.totalCitas}">0</dd>
+            <dt>Atendidas</dt><dd class="num" th:text="${rep.atendidas}">0</dd>
+            <dt>Canceladas</dt><dd class="num" th:text="${rep.canceladas}">0</dd>
+            <dt>No asistidas</dt><dd class="num" th:text="${rep.noAsistidas}">0</dd>
+            <dt>Citas evaluables para inasistencia</dt><dd class="num" th:text="${rep.evaluables}">0</dd>
+            <dt>Porcentaje de inasistencia</dt><dd class="num"><strong th:text="${rep.porcentajeInasistencia} + '%'">0.0%</strong></dd>
+        </dl>
+    </section>
+</main>
+</body>
+</html>

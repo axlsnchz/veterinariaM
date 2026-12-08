@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Registrar cobro')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/caja}">Caja</a> / <span th:text="${cita != null} ? 'Cobrar consulta' : 'Venta de mostrador'">Cobro</span></nav>
+    <h1 th:text="${cita != null} ? 'Cobrar consulta de ' + ${cita.mascota.nombre} : 'Venta de mostrador'">Cobro</h1>
+    <p class="apagado">Al registrar el pago se descuenta el inventario, se marcan los cargos como cobrados y se emite el ticket.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <!-- Cargos pendientes precargados de la cita -->
+    <section class="panel" th:if="${cargos != null and !#lists.isEmpty(cargos)}" aria-labelledby="t-cargos">
+        <h2 id="t-cargos">Cargos pendientes de la cita</h2>
+        <div class="tabla-scroll">
+            <table>
+                <thead><tr><th scope="col">Concepto</th><th scope="col">Cant.</th><th scope="col">Precio</th><th scope="col">IVA (16%)</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${cargos}">
+                    <td th:text="${c.descripcion}">Servicio</td>
+                    <td class="num" th:text="${c.cantidad}">1</td>
+                    <td class="num" th:text="'$' + ${#numbers.formatDecimal(c.precioUnitario, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td th:text="${c.aplicaIva} ? 'Sí' : 'No'">Sí</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <form class="panel seccion" th:action="@{/caja/cobrar}" method="post">
+        <input type="hidden" name="citaId" th:value="${form.citaId}">
+
+        <h2>Productos del inventario (opcional si hay cargos de consulta)</h2>
+        <p class="ayuda">Todos los productos llevan IVA del 16%. Los renglones vacíos se ignoran.</p>
+        <div class="columnas" th:each="pf, st : ${form.productos}">
+            <div class="campo">
+                <label th:for="'prod-' + ${st.index}" th:text="'Producto ' + ${st.count}">Producto 1</label>
+                <select th:id="'prod-' + ${st.index}" th:name="'productos[' + ${st.index} + '].productoId'">
+                    <option value="">— Ninguno —</option>
+                    <option th:each="p : ${productos}" th:value="${p.id}" th:selected="${pf.productoId == p.id.toString()}"
+                            th:text="${p.codigo + ' · ' + p.nombre + ' ($' + p.precioVenta + ', disp: ' + p.existencia + ')'}">Prod</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label th:for="'cant-' + ${st.index}">Cantidad</label>
+                <input th:id="'cant-' + ${st.index}" type="number" min="1" max="10000" step="1"
+                       th:name="'productos[' + ${st.index} + '].cantidad'" th:value="${pf.cantidad}">
+            </div>
+        </div>
+
+        <h2 class="seccion">Pago y descuento</h2>
+        <div class="columnas">
+            <div class="campo">
+                <label for="descuentoPorcentaje">Descuento (%)</label>
+                <input id="descuentoPorcentaje" name="descuentoPorcentaje" type="text" inputmode="decimal" th:value="${form.descuentoPorcentaje}"
+                       th:aria-invalid="${campoError == 'descuentoPorcentaje'}" placeholder="0">
+                <p class="ayuda">De 0 a 100%.</p>
+                <p th:replace="~{fragments :: err('descuentoPorcentaje')}"></p>
+            </div>
+            <div class="campo">
+                <label for="metodoPago">Método de pago</label>
+                <select id="metodoPago" name="metodoPago" required th:aria-invalid="${campoError == 'metodoPago'}">
+                    <option th:each="m : ${metodos}" th:value="${m}" th:text="${m.texto}" th:selected="${m.name() == form.metodoPago}">Efectivo</option>
+                </select>
+                <p th:replace="~{fragments :: err('metodoPago')}"></p>
+            </div>
+        </div>
+        <div class="columnas">
+            <div class="campo">
+                <label for="montoRecibido">Monto recibido (solo si es efectivo)</label>
+                <input id="montoRecibido" name="montoRecibido" type="text" inputmode="decimal" placeholder="500.00" th:value="${form.montoRecibido}"
+                       th:aria-invalid="${campoError == 'montoRecibido'}">
+                <p class="ayuda">Se usa para calcular el cambio.</p>
+                <p th:replace="~{fragments :: err('montoRecibido')}"></p>
+            </div>
+            <div class="campo">
+                <label for="referenciaPago">Referencia (solo transferencia o tarjeta)</label>
+                <input id="referenciaPago" name="referenciaPago" type="text" maxlength="60" placeholder="Folio de autorización" th:value="${form.referenciaPago}"
+                       th:aria-invalid="${campoError == 'referenciaPago'}">
+                <p class="ayuda">Solo referencia o autorización; nunca captures números de tarjeta o cuenta.</p>
+                <p th:replace="~{fragments :: err('referenciaPago')}"></p>
+            </div>
+        </div>
+
+        <div class="acciones">
+            <a class="btn" th:href="@{/caja}">Cancelar</a>
+            <button type="submit" class="btn btn-primario">Registrar pago y emitir ticket</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

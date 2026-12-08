@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Corte de caja')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main id="contenido" class="contenedor angosto">
+    <nav class="migas" aria-label="Ruta"><a th:href="@{/caja}">Caja</a> / Corte de caja</nav>
+    <h1>Corte de caja del día</h1>
+    <p class="apagado">Captura el efectivo contado en caja para calcular la diferencia contra lo registrado hoy.</p>
+    <div th:replace="~{fragments :: avisos}"></div>
+
+    <section class="panel">
+        <dl class="datos">
+            <dt>Fecha</dt><dd class="num" th:text="${#temporals.format(resumen.desde, 'dd/MM/yyyy')}">07/12/2026</dd>
+            <dt>Tickets pagados hoy</dt><dd class="num" th:text="${resumen.cantidadTickets}">0</dd>
+            <dt>Efectivo esperado</dt><dd class="num"><strong th:text="'$' + ${#numbers.formatDecimal(resumen.totalEfectivo, 1, 'COMMA', 2, 'POINT')}">$0.00</strong></dd>
+            <dt>Total transferencia</dt><dd class="num" th:text="'$' + ${#numbers.formatDecimal(resumen.totalTransferencia, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+            <dt>Total tarjeta</dt><dd class="num" th:text="'$' + ${#numbers.formatDecimal(resumen.totalTarjeta, 1, 'COMMA', 2, 'POINT')}">$0.00</dd>
+            <dt>Total ventas hoy</dt><dd class="num"><strong th:text="'$' + ${#numbers.formatDecimal(resumen.totalVentas, 1, 'COMMA', 2, 'POINT')}">$0.00</strong></dd>
+        </dl>
+    </section>
+
+    <form class="panel seccion" th:action="@{/caja/corte}" method="post"
+          data-confirmar="¿Registrar el corte de caja con el efectivo contado capturado?">
+        <div class="campo">
+            <label for="efectivoContado">Efectivo contado en caja (MXN)</label>
+            <input id="efectivoContado" name="efectivoContado" type="text" inputmode="decimal" required placeholder="0.00"
+                   th:value="${form.efectivoContado}" th:aria-invalid="${campoError == 'efectivoContado'}">
+            <p th:replace="~{fragments :: err('efectivoContado')}"></p>
+        </div>
+        <div class="campo">
+            <label for="observaciones">Observaciones (opcional)</label>
+            <textarea id="observaciones" name="observaciones" maxlength="300" rows="2" th:text="${form.observaciones}"
+                      th:aria-invalid="${campoError == 'observaciones'}"></textarea>
+            <p th:replace="~{fragments :: err('observaciones')}"></p>
+        </div>
+        <div class="acciones">
+            <a class="btn" th:href="@{/caja}">Cancelar</a>
+            <button type="submit" class="btn btn-primario">Guardar corte de caja</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>
